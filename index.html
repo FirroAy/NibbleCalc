@@ -2,485 +2,344 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>NibbleCalc — Zahlensystem-Umwandler &amp; Taschenrechner</title>
   <!-- Matrikelnummern: 3021404, 3039113 -->
   <style>
     :root {
-      --bg-primary: #0b0f17;
-      --bg-surface: #121826;
-      --bg-elevated: #182133;
-      --bg-input: #0e1420;
-      --border-subtle: rgba(148, 163, 184, 0.18);
-      --border-focus: #38bdf8;
-      --text-primary: #f1f5f9;
-      --text-secondary: #94a3b8;
-      --text-muted: #64748b;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.14);
-      --accent-secondary: #818cf8;
-      --success: #34d399;
+      --bg-primary: #070b0a;
+      --bg-surface: #0c1210;
+      --bg-elevated: #111916;
+      --bg-input: #060908;
+      --bg-body-extra: linear-gradient(to bottom, rgba(34, 197, 94, 0.04), transparent 180px);
+      --border-subtle: rgba(34, 197, 94, 0.24);
+      --border-focus: #22c55e;
+      --text-primary: #dcfce7;
+      --text-secondary: #86efac;
+      --text-muted: #528265;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.16);
+      --accent-contrast: #051109;
+      --secondary-accent: #4ade80;
       --error: #f87171;
-      --radius-lg: 16px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
-      --shadow-card: 0 18px 45px rgba(0, 0, 0, 0.45);
+      --radius-lg: 4px;
+      --radius-md: 4px;
+      --radius-sm: 2px;
+      --shadow-card: none;
+      --backdrop: none;
+      --font-sans: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.14), transparent 48%),
-                  radial-gradient(circle at 85% 20%, rgba(129, 140, 248, 0.1), transparent 40%),
-                  var(--bg-primary);
+      font-family: var(--font-sans);
+      background: var(--bg-body-extra), var(--bg-primary);
+      background-attachment: fixed;
       color: var(--text-primary);
-      min-height: 100vh;
-      line-height: 1.5;
+      min-height: 100dvh;
+      line-height: 1.45;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .container {
       max-width: 1140px;
       margin: 0 auto;
-      padding: 2rem 1.25rem 4rem;
+      padding: 1.25rem 1rem 3.5rem;
     }
 
+    /* Locked, non-shifting header & navigation across ALL designs */
     header {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 2rem;
-      padding-bottom: 1.25rem;
-      border-bottom: 1px solid var(--border-subtle);
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      padding: 0.8rem 1rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: var(--backdrop);
+      -webkit-backdrop-filter: var(--backdrop);
+    }
+
+    .brand {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand p {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .brand h1 {
-      font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+      font-size: clamp(1.2rem, 2.2vw, 1.55rem);
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: 0.02em;
       display: flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.55rem;
+    }
+
+    .brand h1::before {
+      content: ">_";
+      color: var(--accent);
     }
 
     .brand .badge {
-      font-size: 0.72rem;
-      font-weight: 600;
+      font-size: 0.7rem;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--accent);
       background: var(--accent-soft);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 0.2rem 0.55rem;
-      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      padding: 0.12rem 0.45rem;
+      border-radius: var(--radius-sm);
     }
 
-    .brand p {
-      color: var(--text-secondary);
-      font-size: 0.92rem;
-      margin-top: 0.25rem;
+    .brand p { color: var(--text-muted); font-size: 0.82rem; margin-top: 0.2rem; }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 0.45rem;
+      position: static;
+      flex-shrink: 0;
     }
 
     .nav-tabs {
+      position: static !important;
       display: flex;
-      gap: 0.5rem;
-      background: var(--bg-surface);
-      padding: 0.3rem;
-      border-radius: var(--radius-md);
+      gap: 0.25rem;
+      background: var(--bg-input);
+      padding: 0.25rem;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--border-subtle);
+      box-shadow: none !important;
     }
 
     .nav-tab {
       background: transparent;
-      color: var(--text-secondary);
-      border: none;
-      padding: 0.5rem 0.95rem;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      padding: 0.45rem 0.75rem;
       border-radius: var(--radius-sm);
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 0.18s ease, color 0.18s ease;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
     .nav-tab.active {
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--border-focus);
     }
 
-    /* Converter Layout */
-    .converter-card {
+    .design-select, .theme-btn {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.48rem 0.7rem;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      width: auto;
+    }
+
+    .design-select:hover, .theme-btn:hover, .nav-tab:hover { border-color: var(--border-focus); }
+    .design-select:focus, .theme-btn:focus { border-color: var(--border-focus); outline: none; }
+
+    .converter-card, .section-card, .calc-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 1.75rem;
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
       box-shadow: var(--shadow-card);
+      backdrop-filter: var(--backdrop);
+      -webkit-backdrop-filter: var(--backdrop);
     }
+
+    .section-card { margin-top: 1.25rem; }
 
     .converter-grid {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
-      gap: 1.25rem;
+      gap: 0.9rem;
       align-items: stretch;
-    }
-
-    @media (max-width: 860px) {
-      .converter-grid {
-        grid-template-columns: 1fr;
-      }
     }
 
     .side-panel {
       background: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 1.25rem;
+      border-radius: var(--radius-sm);
+      padding: 0.95rem;
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      gap: 0.65rem;
     }
 
     .side-panel.active-source {
-      border-color: rgba(56, 189, 248, 0.55);
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2);
-    }
-
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
+      border-color: var(--border-focus);
+      box-shadow: inset 0 0 0 1px var(--accent-soft);
     }
 
     .panel-role {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
     }
 
-    .side-panel.active-source .panel-role {
-      color: var(--accent);
+    .panel-role::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
     }
 
-    select {
+    .side-panel.active-source .panel-role { color: var(--accent); }
+    .side-panel.active-source .panel-role::before { background: var(--accent); }
+
+    select, .search-input, .field-group input, .field-group textarea {
       width: 100%;
       background: var(--bg-input);
       color: var(--text-primary);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
-      padding: 0.65rem 0.85rem;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
+      padding: 0.55rem 0.7rem;
+      font-family: inherit;
+      font-size: 0.88rem;
       outline: none;
     }
 
-    select:focus {
+    select { font-weight: 700; cursor: pointer; }
+    select:focus, .search-input:focus, .field-group input:focus, textarea.num-input:focus {
       border-color: var(--border-focus);
     }
 
     textarea.num-input {
       width: 100%;
-      min-height: 135px;
+      min-height: 112px;
       resize: vertical;
       background: var(--bg-input);
       color: var(--text-primary);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
-      padding: 0.9rem 1rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 1.15rem;
-      line-height: 1.45;
+      padding: 0.75rem 0.85rem;
+      font-family: inherit;
+      font-size: 1.05rem;
       outline: none;
-      transition: border-color 0.18s ease;
     }
 
-    textarea.num-input:focus {
-      border-color: var(--border-focus);
-    }
-
-    textarea.num-input.invalid {
-      border-color: var(--error);
-    }
+    textarea.num-input.invalid { border-color: var(--error); }
 
     .panel-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
-      font-size: 0.82rem;
-      color: var(--text-secondary);
-      min-height: 1.4rem;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
     }
 
-    .error-msg {
-      color: var(--error);
-      font-weight: 500;
-    }
-
-    .btn-row {
-      display: flex;
-      gap: 0.45rem;
-    }
+    .error-msg { color: var(--error); font-weight: 700; }
+    .btn-row { display: flex; gap: 0.35rem; }
 
     .btn-mini {
       background: var(--bg-surface);
       color: var(--text-secondary);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
-      padding: 0.3rem 0.65rem;
-      font-size: 0.78rem;
-      font-weight: 600;
+      padding: 0.3rem 0.55rem;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: color 0.15s ease, border-color 0.15s ease;
     }
 
-    .btn-mini:hover {
-      color: var(--text-primary);
-      border-color: var(--accent);
-    }
-
-    /* Center Conversion Symbol */
     .center-controls {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 0.65rem;
-      padding: 0.5rem 0;
+      gap: 0.45rem;
     }
 
     .swap-btn {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      background: linear-gradient(145deg, #1b2a42, #111827);
+      width: 46px;
+      height: 46px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-focus);
+      background: var(--accent-soft);
       color: var(--accent);
       display: grid;
       place-items: center;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      transition: transform 0.22s ease, background 0.2s ease, color 0.2s ease;
-    }
-
-    .swap-btn:hover {
-      transform: scale(1.06);
-      background: var(--accent);
-      color: #06101c;
-    }
-
-    .swap-btn:active {
-      transform: scale(0.96);
     }
 
     .direction-pill {
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
       color: var(--text-secondary);
       background: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--radius-sm);
       white-space: nowrap;
     }
 
-    /* Quick Overview Strip */
     .overview-strip {
-      margin-top: 1.5rem;
+      margin-top: 1rem;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 0.85rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.65rem;
     }
 
     .overview-item {
       background: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 0.85rem 1rem;
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.8rem;
+      min-width: 0;
     }
 
     .overview-label {
-      font-size: 0.75rem;
+      font-size: 0.68rem;
       text-transform: uppercase;
-      letter-spacing: 0.07em;
+      letter-spacing: 0.08em;
       color: var(--text-muted);
-      margin-bottom: 0.3rem;
+      margin-bottom: 0.2rem;
     }
 
     .overview-value {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.98rem;
+      font-size: 0.9rem;
       color: var(--text-primary);
-      word-break: break-all;
-    }
-
-    /* Learning Tables Section */
-    .section-card {
-      margin-top: 2rem;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 1.75rem;
-      box-shadow: var(--shadow-card);
+      overflow-wrap: anywhere;
     }
 
     .section-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .section-header h2 {
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
-
-    .section-header p {
-      color: var(--text-secondary);
-      font-size: 0.9rem;
-    }
-
-    .table-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      align-items: center;
-    }
-
-    .search-input {
-      background: var(--bg-input);
-      color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      padding: 0.45rem 0.75rem;
-      font-size: 0.88rem;
-      outline: none;
-    }
-
-    .search-input:focus {
-      border-color: var(--border-focus);
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.92rem;
-    }
-
-    th, td {
-      padding: 0.75rem 0.95rem;
-      text-align: left;
-      border-bottom: 1px solid var(--border-subtle);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-
-    th {
-      font-family: ui-sans-serif, system-ui, sans-serif;
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-secondary);
-      background: var(--bg-elevated);
-      position: sticky;
-      top: 0;
-    }
-
-    tbody tr:hover {
-      background: rgba(56, 189, 248, 0.06);
-    }
-
-    tbody tr {
-      cursor: pointer;
-    }
-
-    .ref-grid {
-      margin-top: 1.5rem;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 1rem;
-    }
-
-    .ref-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 1rem 1.15rem;
-    }
-
-    .ref-card h3 {
-      font-size: 0.98rem;
-      margin-bottom: 0.45rem;
-      color: var(--accent);
-    }
-
-    .ref-card p {
-      font-size: 0.86rem;
-      color: var(--text-secondary);
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 1.5rem;
-      right: 1.5rem;
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-      border: 1px solid var(--accent);
-      padding: 0.65rem 1rem;
-      border-radius: var(--radius-sm);
-      font-size: 0.88rem;
-      font-weight: 600;
-      opacity: 0;
-      transform: translateY(8px);
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 50;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Calculator Section (fx-991DEX inspired, simple & clear) */
-    .calc-card {
-      margin-top: 0;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 1.5rem;
-      box-shadow: var(--shadow-card);
-      max-width: 780px;
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    .calc-topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -489,98 +348,112 @@
       margin-bottom: 1rem;
     }
 
-    .calc-mode-pills {
+    .table-controls { display: flex; flex-wrap: wrap; gap: 0.45rem; width: 100%; max-width: 520px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 0.62rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
+    th { font-size: 0.72rem; text-transform: uppercase; color: var(--text-secondary); background: var(--bg-elevated); }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: var(--accent-soft); }
+
+    .ref-grid { margin-top: 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; }
+    .ref-card { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.8rem 0.95rem; }
+    .ref-card h3 { font-size: 0.86rem; color: var(--accent); margin-bottom: 0.3rem; }
+    .ref-card p { font-size: 0.8rem; color: var(--text-secondary); }
+
+    .calc-card { max-width: 780px; margin: 0 auto; }
+
+    .calc-selector-row {
       display: flex;
-      gap: 0.4rem;
       flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.55rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 1px solid var(--border-subtle);
     }
+
+    .calc-selector-row label { font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); }
+    .calc-selector-row select { flex: 1 1 240px; max-width: 380px; }
+
+    .calc-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .calc-mode-pills { display: flex; gap: 0.3rem; flex-wrap: wrap; }
 
     .pill-btn {
       background: var(--bg-elevated);
-      color: var(--text-secondary);
+      color: var(--text-muted);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
-      padding: 0.35rem 0.7rem;
-      font-size: 0.8rem;
+      padding: 0.38rem 0.62rem;
+      font-family: inherit;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
-    .pill-btn.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: rgba(56, 189, 248, 0.5);
-    }
-
-    .pill-btn.shift-active {
-      background: rgba(251, 191, 36, 0.16);
-      color: #fbbf24;
-      border-color: rgba(251, 191, 36, 0.55);
-    }
+    .pill-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--border-focus); }
+    .pill-btn.shift-active { background: rgba(245, 158, 11, 0.18); color: #f59e0b; border-color: #f59e0b; }
 
     .calc-display {
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 0.9rem 1.1rem;
-      margin-bottom: 1.15rem;
+      border-radius: var(--radius-sm);
+      padding: 0.8rem 0.95rem;
+      margin-bottom: 0.8rem;
     }
 
     .calc-meta {
       display: flex;
       justify-content: space-between;
-      font-size: 0.75rem;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      font-size: 0.72rem;
       color: var(--text-muted);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.25rem;
     }
 
     .calc-expr {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 1.05rem;
+      font-size: 0.96rem;
       color: var(--text-secondary);
-      min-height: 1.5rem;
-      word-break: break-all;
+      min-height: 1.35rem;
+      overflow-wrap: anywhere;
       text-align: right;
     }
+
+    .calc-expr::before { content: "$ "; color: var(--text-muted); }
 
     .calc-result {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 1.9rem;
+      font-size: clamp(1.4rem, 5vw, 1.9rem);
       font-weight: 700;
-      color: var(--text-primary);
-      min-height: 2.4rem;
-      word-break: break-all;
+      color: var(--accent);
+      min-height: 2.1rem;
+      overflow-wrap: anywhere;
       text-align: right;
-      margin-top: 0.2rem;
+      margin-top: 0.12rem;
     }
 
-    .calc-result.error {
-      color: var(--error);
-      font-size: 1.15rem;
-    }
+    .calc-result.error { color: var(--error); font-size: 1rem; }
 
     .calc-grid-sci {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 0.5rem;
-      margin-bottom: 0.75rem;
+      gap: 0.4rem;
+      margin-bottom: 0.55rem;
     }
 
     .calc-grid-num {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 0.55rem;
-    }
-
-    @media (max-width: 640px) {
-      .calc-grid-sci {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-      .calc-grid-num {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
+      gap: 0.45rem;
     }
 
     .key-btn {
@@ -588,288 +461,278 @@
       color: var(--text-primary);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
-      padding: 0.65rem 0.4rem;
-      font-size: 0.95rem;
-      font-weight: 600;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      padding: 0.58rem 0.25rem;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 44px;
+      min-height: 46px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .key-btn:hover {
-      border-color: var(--accent);
-      background: #202c44;
-    }
+    .key-btn:hover { border-color: var(--border-focus); }
+    .key-btn:active { transform: scale(0.97); }
+    .key-btn .sub { font-size: 0.62rem; color: #f59e0b; line-height: 1; margin-bottom: 0.1rem; }
+    .key-btn.sci { font-size: 0.8rem; color: var(--text-secondary); background: var(--bg-surface); }
+    .key-btn.op { color: var(--accent); background: var(--accent-soft); }
+    .key-btn.danger { color: var(--error); background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.38); }
+    .key-btn.equals { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+    .key-span-2 { grid-column: span 2; }
 
-    .key-btn:active {
-      transform: scale(0.97);
-    }
-
-    .key-btn .sub {
-      font-size: 0.65rem;
-      color: #fbbf24;
-      line-height: 1;
-      margin-bottom: 0.15rem;
-    }
-
-    .key-btn.sci {
-      font-size: 0.85rem;
-      color: #cbd5e1;
-      background: #141d2e;
-    }
-
-    .key-btn.op {
+    .sci-drawer-toggle {
+      display: none;
+      width: 100%;
+      margin-bottom: 0.55rem;
+      background: var(--bg-elevated);
       color: var(--accent);
-      background: rgba(56, 189, 248, 0.09);
-      border-color: rgba(56, 189, 248, 0.28);
-    }
-
-    .key-btn.danger {
-      color: var(--error);
-      background: rgba(248, 113, 113, 0.1);
-      border-color: rgba(248, 113, 113, 0.3);
-    }
-
-    .key-btn.equals {
-      background: var(--accent);
-      color: #06101c;
-      border-color: var(--accent);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.8rem;
+      font-family: inherit;
+      font-size: 0.82rem;
       font-weight: 700;
+      cursor: pointer;
+      align-items: center;
+      justify-content: space-between;
     }
-
-    .key-btn.equals:hover {
-      background: #7dd3fc;
-    }
-
 
     .calc-subcard {
       background: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 1.25rem;
+      border-radius: var(--radius-sm);
+      padding: 1rem;
       display: flex;
       flex-direction: column;
-      gap: 0.9rem;
-    }
-
-    .calc-subcard h3 {
-      font-size: 1.05rem;
-      color: var(--accent);
-    }
-
-    .calc-form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 0.75rem;
     }
 
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.3rem;
-    }
-
-    .field-group label {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      font-weight: 600;
-    }
-
-    .field-group input, .field-group textarea {
-      background: var(--bg-input);
-      color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      padding: 0.55rem 0.75rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.92rem;
-      outline: none;
-    }
-
-    .field-group input:focus, .field-group textarea:focus {
-      border-color: var(--border-focus);
-    }
+    .calc-subcard h3 { font-size: 0.94rem; color: var(--accent); }
+    .calc-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.65rem; }
+    .field-group { display: flex; flex-direction: column; gap: 0.25rem; }
+    .field-group label { font-size: 0.74rem; color: var(--text-secondary); font-weight: 700; }
 
     .result-box {
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
-      padding: 0.85rem 1rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.88rem;
+      padding: 0.75rem 0.9rem;
+      font-size: 0.84rem;
       white-space: pre-wrap;
-      color: var(--text-primary);
-      line-height: 1.55;
+      overflow-wrap: anywhere;
+      line-height: 1.5;
     }
 
     .action-btn {
       background: var(--accent);
-      color: #06101c;
+      color: var(--accent-contrast);
       border: none;
       border-radius: var(--radius-sm);
-      padding: 0.55rem 1rem;
-      font-size: 0.88rem;
+      padding: 0.58rem 0.95rem;
+      font-family: inherit;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
       align-self: flex-start;
     }
 
-    .action-btn:hover {
-      background: #7dd3fc;
-    }
+    .hidden { display: none !important; }
 
-    .calc-selector-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      margin-bottom: 1.15rem;
-      padding-bottom: 0.85rem;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .calc-selector-row label {
-      font-size: 0.85rem;
+    .toast {
+      position: fixed;
+      bottom: max(1rem, env(safe-area-inset-bottom));
+      right: 1rem;
+      background: var(--bg-surface);
+      color: var(--accent);
+      border: 1px solid var(--border-focus);
+      padding: 0.6rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
       font-weight: 700;
-      color: var(--text-secondary);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    button, select, textarea, input { touch-action: manipulation; }
+
+    /* ================= 1. TERMINAL / CLI (Dark & Light) ================= */
+    :root[data-design="terminal"] {
+      --bg-primary: #070b0a; --bg-surface: #0c1210; --bg-elevated: #111916; --bg-input: #060908;
+      --bg-body-extra: repeating-linear-gradient(to bottom, rgba(34, 197, 94, 0.03) 0px, rgba(34, 197, 94, 0.03) 1px, transparent 1px, transparent 4px);
+      --border-subtle: rgba(34, 197, 94, 0.25); --border-focus: #22c55e;
+      --text-primary: #dcfce7; --text-secondary: #86efac; --text-muted: #528265;
+      --accent: #22c55e; --accent-soft: rgba(34, 197, 94, 0.16); --accent-contrast: #051109;
+      --radius-lg: 4px; --radius-md: 4px; --radius-sm: 2px; --shadow-card: none; --backdrop: none;
+      --font-sans: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    :root[data-design="terminal"][data-theme="light"] {
+      --bg-primary: #eef4f0; --bg-surface: #ffffff; --bg-elevated: #e3ece6; --bg-input: #f6faf7;
+      --bg-body-extra: repeating-linear-gradient(to bottom, rgba(21, 128, 61, 0.035) 0px, rgba(21, 128, 61, 0.035) 1px, transparent 1px, transparent 4px);
+      --border-subtle: rgba(20, 83, 45, 0.26); --border-focus: #15803d;
+      --text-primary: #0d2215; --text-secondary: #14532d; --text-muted: #3f624b;
+      --accent: #15803d; --accent-soft: rgba(21, 128, 61, 0.13); --accent-contrast: #ffffff;
     }
 
-    .calc-selector-row select {
-      max-width: 340px;
+    /* ================= 2. HARDWARE-LAB (Dark & Light) ================= */
+    :root[data-design="lab"] {
+      --bg-primary: #06101a; --bg-surface: #0b1926; --bg-elevated: #112436; --bg-input: #050c14;
+      --bg-body-extra: radial-gradient(circle at 12% 0%, rgba(45, 212, 191, 0.14), transparent 42%), radial-gradient(circle at 88% 8%, rgba(129, 140, 248, 0.14), transparent 42%);
+      --border-subtle: rgba(45, 212, 191, 0.28); --border-focus: #2dd4bf;
+      --text-primary: #ecfeff; --text-secondary: #99f6e4; --text-muted: #5eead4;
+      --accent: #2dd4bf; --accent-soft: rgba(45, 212, 191, 0.16); --accent-contrast: #041618;
+      --secondary-accent: #818cf8;
+      --radius-lg: 10px; --radius-md: 8px; --radius-sm: 6px;
+      --shadow-card: 0 0 0 1px rgba(129, 140, 248, 0.16), 0 8px 24px rgba(0, 0, 0, 0.28);
+      --backdrop: none;
+      --font-sans: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
+    :root[data-design="lab"][data-theme="light"] {
+      --bg-primary: #e7f2f6; --bg-surface: #ffffff; --bg-elevated: #dcedf2; --bg-input: #f2f9fb;
+      --bg-body-extra: radial-gradient(circle at 12% 0%, rgba(15, 118, 110, 0.12), transparent 42%), radial-gradient(circle at 88% 8%, rgba(79, 70, 229, 0.12), transparent 42%);
+      --border-subtle: rgba(15, 118, 110, 0.26); --border-focus: #0f766e;
+      --text-primary: #07273b; --text-secondary: #0f766e; --text-muted: #366473;
+      --accent: #0f766e; --accent-soft: rgba(15, 118, 110, 0.14); --accent-contrast: #ffffff;
+      --secondary-accent: #4f46e5;
+      --shadow-card: 0 0 0 1px rgba(79, 70, 229, 0.15), 0 8px 20px rgba(7, 39, 59, 0.06);
+    }
+    :root[data-design="lab"] .brand h1::before { content: "[LAB]"; color: var(--secondary-accent); font-size: 0.85rem; }
+    :root[data-design="lab"] .side-panel.active-source { border-color: var(--secondary-accent); }
 
-  
-    button, select, textarea, input {
-      touch-action: manipulation;
+    /* ================= 3. TACTILE BRAUN (Dark & Light) ================= */
+    :root[data-design="braun"] {
+      --bg-primary: #171614; --bg-surface: #22201d; --bg-elevated: #2c2a26; --bg-input: #131210;
+      --bg-body-extra: linear-gradient(180deg, rgba(234, 88, 12, 0.05), transparent 160px);
+      --border-subtle: rgba(231, 229, 228, 0.16); --border-focus: #ea580c;
+      --text-primary: #f5f5f4; --text-secondary: #d6d3d1; --text-muted: #a8a29e;
+      --accent: #ea580c; --accent-soft: rgba(234, 88, 12, 0.18); --accent-contrast: #ffffff;
+      --radius-lg: 12px; --radius-md: 10px; --radius-sm: 6px;
+      --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05); --backdrop: none;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    :root[data-design="braun"][data-theme="light"] {
+      --bg-primary: #f3efe6; --bg-surface: #fcfaf5; --bg-elevated: #eae4d7; --bg-input: #e3dcd0;
+      --bg-body-extra: linear-gradient(180deg, rgba(194, 65, 12, 0.06), transparent 160px);
+      --border-subtle: rgba(28, 25, 23, 0.2); --border-focus: #c2410c;
+      --text-primary: #1c1917; --text-secondary: #44403c; --text-muted: #6b655e;
+      --accent: #c2410c; --accent-soft: rgba(194, 65, 12, 0.14); --accent-contrast: #ffffff;
+      --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+    :root[data-design="braun"] .brand h1::before { content: "●"; color: var(--accent); font-size: 0.75rem; }
+    :root[data-design="braun"] .key-btn { box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.22); }
+
+    /* ================= 4. BENTO-GRID (Dark & Light) ================= */
+    :root[data-design="bento"] {
+      --bg-primary: #0b0e14; --bg-surface: #131822; --bg-elevated: #1b2332; --bg-input: #0d1119;
+      --bg-body-extra: radial-gradient(circle at 80% 0%, rgba(96, 165, 250, 0.16), transparent 45%);
+      --border-subtle: rgba(148, 163, 184, 0.22); --border-focus: #60a5fa;
+      --text-primary: #f8fafc; --text-secondary: #cbd5e1; --text-muted: #94a3b8;
+      --accent: #60a5fa; --accent-soft: rgba(96, 165, 250, 0.18); --accent-contrast: #061326;
+      --radius-lg: 22px; --radius-md: 18px; --radius-sm: 12px;
+      --shadow-card: 0 14px 32px rgba(0, 0, 0, 0.34); --backdrop: none;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    :root[data-design="bento"][data-theme="light"] {
+      --bg-primary: #eaf0f7; --bg-surface: #ffffff; --bg-elevated: #f1f5f9; --bg-input: #e6edf5;
+      --bg-body-extra: radial-gradient(circle at 80% 0%, rgba(37, 99, 235, 0.12), transparent 45%);
+      --border-subtle: rgba(15, 23, 42, 0.14); --border-focus: #2563eb;
+      --text-primary: #0f172a; --text-secondary: #334155; --text-muted: #55667d;
+      --accent: #2563eb; --accent-soft: rgba(37, 99, 235, 0.13); --accent-contrast: #ffffff;
+      --shadow-card: 0 12px 26px rgba(15, 23, 42, 0.08);
+    }
+    :root[data-design="bento"] .brand h1::before { content: "▪"; color: var(--accent); font-size: 0.85rem; }
+
+    /* ================= 5. GLASS-MINIMAL (Dark & Light) ================= */
+    :root[data-design="glass"] {
+      --bg-primary: #060913; --bg-surface: rgba(17, 24, 39, 0.72); --bg-elevated: rgba(30, 41, 59, 0.68); --bg-input: rgba(6, 9, 19, 0.78);
+      --bg-body-extra: radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.28), transparent 46%), radial-gradient(circle at 85% 18%, rgba(168, 85, 247, 0.22), transparent 46%);
+      --border-subtle: rgba(255, 255, 255, 0.22); --border-focus: #38bdf8;
+      --text-primary: #ffffff; --text-secondary: #e2e8f0; --text-muted: #cbd5e1;
+      --accent: #38bdf8; --accent-soft: rgba(56, 189, 248, 0.22); --accent-contrast: #041522;
+      --radius-lg: 20px; --radius-md: 16px; --radius-sm: 12px;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.32); --backdrop: blur(16px);
+      --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    :root[data-design="glass"][data-theme="light"] {
+      --bg-primary: #dce9f8; --bg-surface: rgba(255, 255, 255, 0.82); --bg-elevated: rgba(248, 250, 252, 0.84); --bg-input: rgba(255, 255, 255, 0.92);
+      --bg-body-extra: radial-gradient(circle at 18% 12%, rgba(2, 132, 199, 0.22), transparent 46%), radial-gradient(circle at 85% 18%, rgba(99, 102, 241, 0.18), transparent 46%);
+      --border-subtle: rgba(15, 23, 42, 0.22); --border-focus: #0284c7;
+      --text-primary: #020617; --text-secondary: #0f172a; --text-muted: #334155;
+      --accent: #0284c7; --accent-soft: rgba(2, 132, 199, 0.16); --accent-contrast: #ffffff;
+      --shadow-card: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+    :root[data-design="glass"] .brand h1::before { content: "◈"; color: var(--accent); font-size: 0.9rem; }
+
+    /* Light-mode contrast for SHIFT & sub-labels */
+    :root[data-theme="light"] .pill-btn.shift-active { background: rgba(180, 83, 9, 0.14); color: #92400e; border-color: #b45309; }
+    :root[data-theme="light"] .key-btn .sub { color: #b45309; }
+
+    @media (max-width: 1060px) {
+      header {
+        flex-wrap: wrap;
+      }
+      .header-actions {
+        flex-wrap: wrap;
+        width: 100%;
+        justify-content: flex-start;
+      }
     }
 
     @media (max-width: 860px) {
-      .swap-btn svg {
-        transform: rotate(90deg);
-      }
+      .converter-grid { grid-template-columns: 1fr; gap: 0.75rem; }
+      .center-controls { flex-direction: row; }
+      .swap-btn { width: 42px; height: 42px; }
+      .swap-btn svg { transform: rotate(90deg); }
+      .overview-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @media (max-width: 640px) {
-      .container {
-        padding: 1rem 0.85rem calc(3.5rem + env(safe-area-inset-bottom));
-      }
+      .container { padding: 0.75rem 0.65rem calc(3rem + env(safe-area-inset-bottom)); }
+      header { flex-direction: column; align-items: stretch; gap: 0.6rem; padding: 0.75rem; }
+      .header-actions { width: 100%; flex-direction: column; align-items: stretch; }
+      .nav-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem; width: 100%; }
+      .nav-tab { padding: 0.56rem 0.4rem; font-size: 0.8rem; text-align: center; }
+      .design-select, .theme-btn { width: 100%; text-align: center; }
 
-      header {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0.75rem;
-        margin-bottom: 1.25rem;
-        padding-bottom: 1rem;
-      }
+      .converter-card, .section-card, .calc-card { padding: 0.8rem; }
+      textarea.num-input { min-height: 90px; font-size: 0.98rem; }
 
-      .nav-tabs {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.3rem;
-        width: 100%;
-      }
+      .calc-selector-row { flex-direction: column; align-items: stretch; }
+      .calc-selector-row select { max-width: 100%; }
+      .calc-topbar { flex-direction: column; align-items: stretch; }
+      .calc-mode-pills { justify-content: space-between; }
+      .pill-btn { flex: 1 1 auto; text-align: center; padding: 0.46rem 0.3rem; font-size: 0.72rem; }
 
-      .nav-tab {
-        padding: 0.6rem 0.5rem;
-        font-size: 0.84rem;
-        text-align: center;
-      }
-
-      .converter-card,
-      .section-card,
-      .calc-card {
-        padding: 1.05rem;
-        border-radius: var(--radius-md);
-      }
-
-      .side-panel,
-      .calc-subcard {
-        padding: 0.95rem;
-      }
-
-      textarea.num-input {
-        min-height: 104px;
-        font-size: 1.05rem;
-      }
-
-      .panel-footer {
-        flex-wrap: wrap;
-        gap: 0.45rem;
-      }
-
-      .btn-mini {
-        padding: 0.45rem 0.75rem;
-        font-size: 0.8rem;
-      }
-
-      .swap-btn {
-        width: 50px;
-        height: 50px;
-      }
-
-      .overview-strip {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.6rem;
-      }
-
-      .table-controls {
-        width: 100%;
-      }
-
-      .table-controls .search-input,
-      .table-controls select {
-        flex: 1 1 100%;
-        width: 100%;
-      }
-
-      th, td {
-        padding: 0.6rem 0.7rem;
-        font-size: 0.84rem;
-        white-space: nowrap;
-      }
-
-      .calc-selector-row select {
-        max-width: 100%;
-      }
-
-      .calc-display {
-        padding: 0.75rem 0.85rem;
-      }
-
-      .calc-result {
-        font-size: 1.5rem;
-      }
-
-      .calc-grid-sci {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 0.4rem;
-      }
-
-      .calc-grid-num {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 0.45rem;
-      }
-
-      .key-btn {
-        min-height: 48px;
-        padding: 0.55rem 0.25rem;
-        font-size: 0.92rem;
-      }
-
-      .toast {
-        left: 0.85rem;
-        right: 0.85rem;
-        bottom: calc(1rem + env(safe-area-inset-bottom));
-        text-align: center;
-      }
+      .sci-drawer-toggle { display: flex; }
+      .calc-grid-sci { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem; }
+      .calc-grid-sci.mobile-collapsed { display: none; }
+      .calc-grid-num { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
+      .key-btn { min-height: 50px; font-size: 0.98rem; }
+      .key-btn.sci { min-height: 44px; font-size: 0.78rem; }
+      .toast { left: 0.65rem; right: 0.65rem; text-align: center; }
     }
 
+    .preset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-top: 0.85rem; }
+    .preset-label { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; margin-right: 0.15rem; }
+    .extras-grid { margin-top: 0.85rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.75rem; }
+    .extra-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.45rem; }
+    .extra-head select { width: auto; padding: 0.25rem 0.45rem; font-size: 0.75rem; }
+    .mono-box { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.6rem 0.7rem; font-size: 0.78rem; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-primary); }
+    .quiz-card { margin-top: 1rem; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.9rem; display: flex; flex-direction: column; gap: 0.55rem; }
+    .quiz-q { font-size: 0.92rem; font-weight: 700; color: var(--text-primary); }
+    .quiz-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .quiz-row .search-input { flex: 1 1 200px; }
+    .history-card { margin-top: 0.85rem; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.8rem; }
+    .history-list { display: flex; flex-direction: column; gap: 0.3rem; max-height: 170px; overflow-y: auto; font-size: 0.78rem; }
+    .history-item { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.35rem 0.5rem; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); cursor: pointer; }
+    .history-item:hover { border-color: var(--border-focus); }
   </style>
 </head>
 <body>
@@ -879,22 +742,29 @@
         <h1>NibbleCalc <span class="badge">0xF</span></h1>
         <p>Zahlensystem-Umwandler, Lerntabellen &amp; Taschenrechner</p>
       </div>
-      <nav class="nav-tabs" aria-label="Ansichten">
-        <button class="nav-tab active" data-view="converter" type="button">Umwandler</button>
-        <button class="nav-tab" data-view="tables" type="button">Lerntabelle</button>
-        <button class="nav-tab" data-view="both" type="button">Beides</button>
-        <button class="nav-tab" data-view="calculator" type="button">Taschenrechner</button>
-      </nav>
+      <div class="header-actions">
+        <nav class="nav-tabs" aria-label="Ansichten">
+          <button class="nav-tab active" data-view="converter" type="button">Umwandler</button>
+          <button class="nav-tab" data-view="tables" type="button">Lerntabelle</button>
+          <button class="nav-tab" data-view="both" type="button">Beides</button>
+          <button class="nav-tab" data-view="calculator" type="button">Taschenrechner</button>
+        </nav>
+        <select id="design-select" class="design-select" aria-label="Design-Stil wählen">
+          <option value="terminal" selected>1. Terminal / CLI</option>
+          <option value="lab">2. Hardware-Lab</option>
+          <option value="braun">3. Tactile Braun</option>
+          <option value="bento">4. Bento-Grid</option>
+          <option value="glass">5. Glass-Minimal</option>
+        </select>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Hell oder Dunkel wechseln">☀️ Hell</button>
+      </div>
     </header>
 
-    <!-- Converter Section -->
+    <!-- Converter -->
     <main id="view-converter" class="converter-card">
       <div class="converter-grid">
-        <!-- Left Panel -->
         <section id="panel-left" class="side-panel active-source" aria-label="Linke Seite">
-          <div class="panel-header">
-            <span id="role-left" class="panel-role">Eingabe (Quelle)</span>
-          </div>
+          <div class="panel-header"><span id="role-left" class="panel-role">Eingabe (Quelle)</span></div>
           <select id="base-left" aria-label="Zahlensystem links">
             <option value="2">Binär (Basis 2)</option>
             <option value="8">Oktal (Basis 8)</option>
@@ -902,13 +772,7 @@
             <option value="16">Hexadezimal (Basis 16)</option>
             <option value="32">Base32 (Basis 32)</option>
           </select>
-          <textarea
-            id="input-left"
-            class="num-input"
-            spellcheck="false"
-            autocomplete="off"
-            placeholder="Zahl eingeben (z. B. 255)..."
-          >255</textarea>
+          <textarea id="input-left" class="num-input" spellcheck="false" autocomplete="off" placeholder="Zahl eingeben (z. B. 255)...">255</textarea>
           <div class="panel-footer">
             <span id="status-left">Gültig · BigInt-präzise</span>
             <div class="btn-row">
@@ -918,24 +782,17 @@
           </div>
         </section>
 
-        <!-- Center Conversion Symbol -->
         <div class="center-controls">
           <button id="swap-btn" class="swap-btn" type="button" title="Zahlensysteme tauschen" aria-label="Zahlensysteme tauschen">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M8 3L4 7l4 4" />
-              <path d="M4 7h16" />
-              <path d="M16 21l4-4-4-4" />
-              <path d="M20 17H4" />
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 3L4 7l4 4" /><path d="M4 7h16" /><path d="M16 21l4-4-4-4" /><path d="M20 17H4" />
             </svg>
           </button>
           <span id="direction-pill" class="direction-pill">Links → Rechts</span>
         </div>
 
-        <!-- Right Panel -->
         <section id="panel-right" class="side-panel" aria-label="Rechte Seite">
-          <div class="panel-header">
-            <span id="role-right" class="panel-role">Ausgabe (Ergebnis)</span>
-          </div>
+          <div class="panel-header"><span id="role-right" class="panel-role">Ausgabe (Ergebnis)</span></div>
           <select id="base-right" aria-label="Zahlensystem rechts">
             <option value="2">Binär (Basis 2)</option>
             <option value="8">Oktal (Basis 8)</option>
@@ -943,13 +800,7 @@
             <option value="16" selected>Hexadezimal (Basis 16)</option>
             <option value="32">Base32 (Basis 32)</option>
           </select>
-          <textarea
-            id="input-right"
-            class="num-input"
-            spellcheck="false"
-            autocomplete="off"
-            placeholder="Zahl eingeben (z. B. FF)..."
-          ></textarea>
+          <textarea id="input-right" class="num-input" spellcheck="false" autocomplete="off" placeholder="Zahl eingeben (z. B. FF)..."></textarea>
           <div class="panel-footer">
             <span id="status-right">Bereit für Eingabe</span>
             <div class="btn-row">
@@ -960,28 +811,50 @@
         </section>
       </div>
 
-      <!-- Live Multi-Base Overview -->
+
+      <div class="preset-bar" aria-label="Schnell-Presets">
+        <span class="preset-label">Presets:</span>
+        <button class="btn-mini" data-preset="FF" data-preset-base="16" type="button">0xFF</button>
+        <button class="btn-mini" data-preset="DEADBEEF" data-preset-base="16" type="button">0xDEADBEEF</button>
+        <button class="btn-mini" data-preset="65536" data-preset-base="10" type="button">2¹⁶</button>
+        <button class="btn-mini" data-preset="4294967296" data-preset-base="10" type="button">2³²</button>
+        <button class="btn-mini" data-preset="CAFEBABE" data-preset-base="16" type="button">0xCAFEBABE</button>
+      </div>
+
       <div class="overview-strip" aria-label="Alle Basen im Überblick">
-        <div class="overview-item">
-          <div class="overview-label">Binär (2)</div>
-          <div id="ov-2" class="overview-value">—</div>
-        </div>
-        <div class="overview-item">
-          <div class="overview-label">Oktal (8)</div>
-          <div id="ov-8" class="overview-value">—</div>
-        </div>
-        <div class="overview-item">
-          <div class="overview-label">Dezimal (10)</div>
-          <div id="ov-10" class="overview-value">—</div>
-        </div>
-        <div class="overview-item">
-          <div class="overview-label">Hexadezimal (16)</div>
-          <div id="ov-16" class="overview-value">—</div>
-        </div>
+        <div class="overview-item"><div class="overview-label">Binär (2)</div><div id="ov-2" class="overview-value">—</div></div>
+        <div class="overview-item"><div class="overview-label">Oktal (8)</div><div id="ov-8" class="overview-value">—</div></div>
+        <div class="overview-item"><div class="overview-label">Dezimal (10)</div><div id="ov-10" class="overview-value">—</div></div>
+        <div class="overview-item"><div class="overview-label">Hexadezimal (16)</div><div id="ov-16" class="overview-value">—</div></div>
+      </div>
+
+      <div class="extras-grid">
+        <section class="ref-card" aria-label="ASCII und UTF-8">
+          <h3>ASCII / UTF-8 Spiegel</h3>
+          <div id="ascii-output" class="mono-box">—</div>
+        </section>
+        <section class="ref-card" aria-label="IEEE-754 Inspector">
+          <div class="extra-head">
+            <h3>IEEE-754 Inspector</h3>
+            <select id="ieee-format" aria-label="IEEE-754 Format">
+              <option value="f32" selected>Float32 (binary32)</option>
+              <option value="f64">Float64 (binary64)</option>
+              <option value="f16">Float16 (binary16)</option>
+            </select>
+          </div>
+          <div id="ieee-output" class="mono-box">—</div>
+        </section>
+        <section class="ref-card" aria-label="Rechenweg Basiswechsel">
+          <div class="extra-head">
+            <h3>Rechenweg (Basiswechsel)</h3>
+            <button id="btn-toggle-steps" class="btn-mini" type="button">Ein/Aus</button>
+          </div>
+          <div id="steps-output" class="mono-box">—</div>
+        </section>
       </div>
     </main>
 
-    <!-- Learning Tables Section -->
+    <!-- Tables -->
     <section id="view-tables" class="section-card hidden" aria-label="Lerntabellen">
       <div class="section-header">
         <div>
@@ -997,54 +870,53 @@
           </select>
         </div>
       </div>
-
       <div class="table-wrap">
         <table>
           <thead>
-            <tr>
-              <th>Dezimal (10)</th>
-              <th>Binär (2)</th>
-              <th>Oktal (8)</th>
-              <th>Hexadezimal (16)</th>
-              <th>Base32 (32)</th>
-            </tr>
+            <tr><th>Dezimal (10)</th><th>Binär (2)</th><th>Oktal (8)</th><th>Hexadezimal (16)</th><th>Base32 (32)</th></tr>
           </thead>
           <tbody id="learning-tbody"></tbody>
         </table>
       </div>
 
+      <div class="quiz-card" aria-label="Lernmodus Quiz">
+        <div class="extra-head">
+          <h3>Lernmodus / Selbsttest</h3>
+          <div class="btn-row">
+            <button id="quiz-new" class="btn-mini" type="button">Neue Aufgabe</button>
+            <span id="quiz-score" class="direction-pill">Punkte: 0/0</span>
+          </div>
+        </div>
+        <p id="quiz-question" class="quiz-q">Lade Aufgabe...</p>
+        <div class="quiz-row">
+          <input id="quiz-answer" class="search-input" type="text" placeholder="Antwort eingeben..." />
+          <button id="quiz-check" class="action-btn" type="button">Prüfen</button>
+        </div>
+        <div id="quiz-feedback" class="mono-box">Bereit.</div>
+      </div>
+    </section>
       <div class="ref-grid">
-        <div class="ref-card">
-          <h3>Zweierpotenzen (Bit-Gewichte)</h3>
-          <p>2⁰=1 · 2¹=2 · 2²=4 · 2³=8 · 2⁴=16 · 2⁵=32 · 2⁶=64 · 2⁷=128 · 2⁸=256 · 2¹⁰=1024</p>
-        </div>
-        <div class="ref-card">
-          <h3>Hex-Merkhilfe (4 Bit = 1 Nibble)</h3>
-          <p>0000=0 · 1010=A (10) · 1011=B (11) · 1100=C (12) · 1101=D (13) · 1110=E (14) · 1111=F (15)</p>
-        </div>
-        <div class="ref-card">
-          <h3>Präfixe in der Informatik</h3>
-          <p>Binär: <code>0b</code> · Oktal: <code>0o</code> · Hexadezimal: <code>0x</code> (Leerzeichen beim Tippen werden ignoriert)</p>
-        </div>
+        <div class="ref-card"><h3>Zweierpotenzen</h3><p>2⁰=1 · 2¹=2 · 2²=4 · 2³=8 · 2⁴=16 · 2⁵=32 · 2⁶=64 · 2⁷=128 · 2⁸=256 · 2¹⁰=1024</p></div>
+        <div class="ref-card"><h3>Hex-Merkhilfe</h3><p>0000=0 · 1010=A · 1011=B · 1100=C · 1101=D · 1110=E · 1111=F</p></div>
+        <div class="ref-card"><h3>Präfixe</h3><p>Binär: <code>0b</code> · Oktal: <code>0o</code> · Hex: <code>0x</code></p></div>
       </div>
     </section>
 
-    <!-- Calculator Section (fx-991DEX + IT-Rechner via Dropdown) -->
+    <!-- Calculator -->
     <section id="view-calculator" class="calc-card hidden" aria-label="Taschenrechner">
       <div class="calc-selector-row">
         <label for="calc-tool-select">Rechner auswählen:</label>
         <select id="calc-tool-select" aria-label="Rechner auswählen">
-          <option value="sci" selected>Wissenschaftlich (Casio fx-991DEX)</option>
+          <option value="sci" selected>Wissenschaftlich (fx-991DEX)</option>
           <option value="subnet">Subnetting &amp; CIDR (IPv4)</option>
           <option value="bitwise">Bitwise &amp; Zweierkomplement</option>
           <option value="units">Einheiten &amp; Datenraten (SI / IEC)</option>
           <option value="modular">Modulare Arithmetik &amp; ggT/kgV</option>
           <option value="comb">Kombinatorik &amp; Stochastik</option>
-          <option value="matrix">Lineare Algebra (2×2 / 3×3)</option>
+          <option value="matrix">Lineare Algebra (2×2)</option>
         </select>
       </div>
 
-      <!-- 1. Scientific fx-991DEX -->
       <div id="subcalc-sci">
         <div class="calc-topbar">
           <div class="calc-mode-pills">
@@ -1064,19 +936,24 @@
         <div class="calc-display">
           <div class="calc-meta">
             <span id="calc-indicators">DEG · Ans=0 · M=0</span>
-            <span id="calc-hint">fx-991DEX Modus</span>
+            <span id="calc-hint">fx-991DEX</span>
           </div>
           <div id="calc-expr" class="calc-expr"></div>
           <div id="calc-result" class="calc-result">0</div>
         </div>
 
-        <div class="calc-grid-sci">
+        <button id="sci-drawer-toggle" class="sci-drawer-toggle" type="button" aria-expanded="false">
+          <span>Wissenschaftliche Tasten (sin, cos, log, xʸ)</span>
+          <span id="sci-drawer-icon">+</span>
+        </button>
+
+        <div id="calc-grid-sci" class="calc-grid-sci mobile-collapsed">
           <button class="key-btn sci" data-calc="x2" type="button"><span class="sub">√</span>x²</button>
           <button class="key-btn sci" data-calc="x3" type="button"><span class="sub">∛</span>x³</button>
           <button class="key-btn sci" data-calc="pow" type="button"><span class="sub">ⁿ√</span>xʸ</button>
           <button class="key-btn sci" data-calc="inv" type="button"><span class="sub">x!</span>x⁻¹</button>
-          <button class="key-btn sci" data-calc="abs" type="button"><span class="sub">nPr</span>|x|</button>
-          <button class="key-btn sci" data-calc="pct" type="button"><span class="sub">nCr</span>%</button>
+          <button class="key-btn sci" data-calc="abs" type="button">|x|</button>
+          <button class="key-btn sci" data-calc="pct" type="button">%</button>
 
           <button class="key-btn sci" data-calc="log" type="button"><span class="sub">10ˣ</span>log</button>
           <button class="key-btn sci" data-calc="ln" type="button"><span class="sub">eˣ</span>ln</button>
@@ -1115,120 +992,77 @@
           <button class="key-btn" data-calc="0" type="button">0</button>
           <button class="key-btn" data-calc="." type="button">.</button>
           <button class="key-btn sci" data-calc="copyRes" type="button">Kopieren</button>
-          <button class="key-btn equals" style="grid-column: span 2;" data-calc="=" type="button">=</button>
+          <button class="key-btn equals key-span-2" data-calc="=" type="button">=</button>
+        </div>
+
+        <div class="history-card" aria-label="Verlauf">
+          <div class="extra-head">
+            <h3>Verlauf</h3>
+            <div class="btn-row">
+              <button id="btn-export-hist" class="btn-mini" type="button">CSV Export</button>
+              <button id="btn-clear-hist" class="btn-mini" type="button">Löschen</button>
+            </div>
+          </div>
+          <div id="calc-history" class="history-list">Noch keine Rechnungen.</div>
         </div>
       </div>
 
-      <!-- 2. Subnetting & CIDR -->
+      <!-- Subcalculators -->
       <div id="subcalc-subnet" class="calc-subcard hidden">
         <h3>Subnetting &amp; CIDR (IPv4)</h3>
         <div class="calc-form-grid">
-          <div class="field-group">
-            <label for="ip-input">IPv4-Adresse</label>
-            <input id="ip-input" type="text" value="192.168.1.42" />
-          </div>
-          <div class="field-group">
-            <label for="cidr-input">Präfixlänge (0–32)</label>
-            <input id="cidr-input" type="number" min="0" max="32" value="24" />
-          </div>
+          <div class="field-group"><label for="ip-input">IPv4-Adresse</label><input id="ip-input" type="text" value="192.168.1.42" /></div>
+          <div class="field-group"><label for="cidr-input">Präfixlänge (0–32)</label><input id="cidr-input" type="number" min="0" max="32" value="24" /></div>
         </div>
         <button id="btn-subnet" class="action-btn" type="button">Berechnen</button>
         <div id="subnet-output" class="result-box"></div>
       </div>
 
-      <!-- 3. Bitwise & Two's Complement -->
       <div id="subcalc-bitwise" class="calc-subcard hidden">
         <h3>Bitwise &amp; Zweierkomplement</h3>
         <div class="calc-form-grid">
-          <div class="field-group">
-            <label for="bit-a">Operand A (Dezimal)</label>
-            <input id="bit-a" type="number" value="-42" />
-          </div>
-          <div class="field-group">
-            <label for="bit-b">Operand B / Shift</label>
-            <input id="bit-b" type="number" value="2" />
-          </div>
-          <div class="field-group">
-            <label for="bit-width">Wortbreite (Bit)</label>
-            <select id="bit-width">
-              <option value="8" selected>8 Bit</option>
-              <option value="16">16 Bit</option>
-              <option value="32">32 Bit</option>
-            </select>
-          </div>
+          <div class="field-group"><label for="bit-a">Operand A</label><input id="bit-a" type="number" value="-42" /></div>
+          <div class="field-group"><label for="bit-b">Operand B / Shift</label><input id="bit-b" type="number" value="2" /></div>
+          <div class="field-group"><label for="bit-width">Wortbreite</label><select id="bit-width"><option value="8" selected>8 Bit</option><option value="16">16 Bit</option><option value="32">32 Bit</option></select></div>
         </div>
         <button id="btn-bitwise" class="action-btn" type="button">Berechnen</button>
         <div id="bitwise-output" class="result-box"></div>
       </div>
 
-      <!-- 4. Units & Data Rates -->
       <div id="subcalc-units" class="calc-subcard hidden">
         <h3>Einheiten &amp; Datenraten (SI / IEC)</h3>
         <div class="calc-form-grid">
-          <div class="field-group">
-            <label for="unit-val">Wert</label>
-            <input id="unit-val" type="number" step="any" value="1" />
-          </div>
-          <div class="field-group">
-            <label for="unit-type">Einheit</label>
-            <select id="unit-type">
-              <option value="GiB" selected>GiB (IEC)</option>
-              <option value="GB">GB (SI)</option>
-              <option value="MiB">MiB (IEC)</option>
-              <option value="MB">MB (SI)</option>
-              <option value="Mbps">Mbit/s</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label for="rate-mbps">Bandbreite (Mbit/s für Transferzeit)</label>
-            <input id="rate-mbps" type="number" step="any" value="100" />
-          </div>
+          <div class="field-group"><label for="unit-val">Wert</label><input id="unit-val" type="number" step="any" value="1" /></div>
+          <div class="field-group"><label for="unit-type">Einheit</label><select id="unit-type"><option value="GiB" selected>GiB (IEC)</option><option value="GB">GB (SI)</option><option value="MiB">MiB (IEC)</option><option value="MB">MB (SI)</option><option value="Mbps">Mbit/s</option></select></div>
+          <div class="field-group"><label for="rate-mbps">Bandbreite (Mbit/s)</label><input id="rate-mbps" type="number" step="any" value="100" /></div>
         </div>
         <button id="btn-units" class="action-btn" type="button">Umrechnen</button>
         <div id="units-output" class="result-box"></div>
       </div>
 
-      <!-- 5. Modular Arithmetic -->
       <div id="subcalc-modular" class="calc-subcard hidden">
         <h3>Modulare Arithmetik &amp; ggT / kgV</h3>
         <div class="calc-form-grid">
-          <div class="field-group">
-            <label for="mod-a">a</label>
-            <input id="mod-a" type="number" value="48" />
-          </div>
-          <div class="field-group">
-            <label for="mod-b">b (Exponent / zweiter Wert)</label>
-            <input id="mod-b" type="number" value="18" />
-          </div>
-          <div class="field-group">
-            <label for="mod-m">m (Modulo &gt; 0)</label>
-            <input id="mod-m" type="number" value="13" />
-          </div>
+          <div class="field-group"><label for="mod-a">a</label><input id="mod-a" type="number" value="48" /></div>
+          <div class="field-group"><label for="mod-b">b</label><input id="mod-b" type="number" value="18" /></div>
+          <div class="field-group"><label for="mod-m">m (&gt; 0)</label><input id="mod-m" type="number" value="13" /></div>
         </div>
         <button id="btn-modular" class="action-btn" type="button">Berechnen</button>
         <div id="modular-output" class="result-box"></div>
       </div>
 
-      <!-- 6. Combinatorics -->
       <div id="subcalc-comb" class="calc-subcard hidden">
         <h3>Kombinatorik &amp; Stochastik</h3>
         <div class="calc-form-grid">
-          <div class="field-group">
-            <label for="comb-n">n (0–170)</label>
-            <input id="comb-n" type="number" min="0" max="170" value="10" />
-          </div>
-          <div class="field-group">
-            <label for="comb-k">k (0–n)</label>
-            <input id="comb-k" type="number" min="0" max="170" value="3" />
-          </div>
+          <div class="field-group"><label for="comb-n">n (0–170)</label><input id="comb-n" type="number" min="0" max="170" value="10" /></div>
+          <div class="field-group"><label for="comb-k">k (0–n)</label><input id="comb-k" type="number" min="0" max="170" value="3" /></div>
         </div>
         <button id="btn-comb" class="action-btn" type="button">Berechnen</button>
         <div id="comb-output" class="result-box"></div>
       </div>
 
-      <!-- 7. Linear Algebra -->
       <div id="subcalc-matrix" class="calc-subcard hidden">
-        <h3>Lineare Algebra (2×2 Determinante &amp; Inverse)</h3>
+        <h3>Lineare Algebra (2×2)</h3>
         <div class="calc-form-grid">
           <div class="field-group"><label for="m11">a₁₁</label><input id="m11" type="number" step="any" value="4" /></div>
           <div class="field-group"><label for="m12">a₁₂</label><input id="m12" type="number" step="any" value="7" /></div>
@@ -1246,7 +1080,6 @@
   <script>
     (function () {
       const ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-
       const baseLeft = document.getElementById("base-left");
       const baseRight = document.getElementById("base-right");
       const inputLeft = document.getElementById("input-left");
@@ -1259,13 +1092,12 @@
       const statusRight = document.getElementById("status-right");
       const directionPill = document.getElementById("direction-pill");
       const swapBtn = document.getElementById("swap-btn");
-
       const learningTbody = document.getElementById("learning-tbody");
       const tableFilter = document.getElementById("table-filter");
       const tableRange = document.getElementById("table-range");
       const toast = document.getElementById("toast");
 
-      let activeSide = "left"; // 'left' means left -> right, 'right' means right -> left
+      let activeSide = "left";
       let isSyncing = false;
 
       function showToast(msg) {
@@ -1278,34 +1110,23 @@
       function normalizeInput(raw, base) {
         let s = raw.trim().replace(/[\s_]/g, "").toUpperCase();
         if (!s) return { empty: true, negative: false, digits: "" };
-
         let negative = false;
-        if (s.startsWith("-")) {
-          negative = true;
-          s = s.slice(1);
-        } else if (s.startsWith("+")) {
-          s = s.slice(1);
-        }
-
+        if (s.startsWith("-")) { negative = true; s = s.slice(1); }
+        else if (s.startsWith("+")) { s = s.slice(1); }
         if (base === 2 && s.startsWith("0B")) s = s.slice(2);
         else if (base === 8 && s.startsWith("0O")) s = s.slice(2);
         else if (base === 16 && s.startsWith("0X")) s = s.slice(2);
-
         return { empty: s.length === 0, negative, digits: s };
       }
 
       function parseToBigInt(raw, base) {
         const norm = normalizeInput(raw, base);
         if (norm.empty) return { ok: true, empty: true, value: 0n };
-
         const b = BigInt(base);
         let value = 0n;
         for (let i = 0; i < norm.digits.length; i++) {
-          const ch = norm.digits[i];
-          const idx = ALPHABET.indexOf(ch);
-          if (idx < 0 || idx >= base) {
-            return { ok: false, error: `Ungültiges Zeichen '${ch}' für Basis ${base}` };
-          }
+          const idx = ALPHABET.indexOf(norm.digits[i]);
+          if (idx < 0 || idx >= base) return { ok: false, error: `Ungültiges Zeichen '${norm.digits[i]}' für Basis ${base}` };
           value = value * b + BigInt(idx);
         }
         return { ok: true, empty: false, value: norm.negative ? -value : value };
@@ -1317,14 +1138,9 @@
         let v = negative ? -value : value;
         const b = BigInt(base);
         let out = "";
-        while (v > 0n) {
-          const rem = Number(v % b);
-          out = ALPHABET[rem] + out;
-          v = v / b;
-        }
+        while (v > 0n) { out = ALPHABET[Number(v % b)] + out; v = v / b; }
         if (base === 2) {
-          const pad = (4 - (out.length % 4)) % 4;
-          out = "0".repeat(pad) + out;
+          out = "0".repeat((4 - (out.length % 4)) % 4) + out;
           out = out.replace(/(.{4})(?=.)/g, "$1 ");
         } else if (base === 16) {
           out = out.replace(/(.{2})(?=.)/g, "$1 ");
@@ -1333,52 +1149,35 @@
       }
 
       function updateOverview(value, hasValue) {
-        const bases = [2, 8, 10, 16];
-        for (const b of bases) {
+        for (const b of [2, 8, 10, 16]) {
           const el = document.getElementById("ov-" + b);
-          if (!hasValue) {
-            el.textContent = "—";
-          } else {
-            el.textContent = b === 10 ? value.toString(10) : formatFromBigInt(value, b);
-          }
+          el.textContent = !hasValue ? "—" : (b === 10 ? value.toString(10) : formatFromBigInt(value, b));
         }
       }
 
       function setActiveVisuals(sourceSide) {
         activeSide = sourceSide;
-        if (sourceSide === "left") {
-          panelLeft.classList.add("active-source");
-          panelRight.classList.remove("active-source");
-          roleLeft.textContent = "Eingabe (Quelle)";
-          roleRight.textContent = "Ausgabe (Ergebnis)";
-          directionPill.textContent = "Links → Rechts";
-        } else {
-          panelRight.classList.add("active-source");
-          panelLeft.classList.remove("active-source");
-          roleRight.textContent = "Eingabe (Quelle)";
-          roleLeft.textContent = "Ausgabe (Ergebnis)";
-          directionPill.textContent = "Rechts ← Links";
-        }
+        panelLeft.classList.toggle("active-source", sourceSide === "left");
+        panelRight.classList.toggle("active-source", sourceSide === "right");
+        roleLeft.textContent = sourceSide === "left" ? "Eingabe (Quelle)" : "Ausgabe (Ergebnis)";
+        roleRight.textContent = sourceSide === "right" ? "Eingabe (Quelle)" : "Ausgabe (Ergebnis)";
+        directionPill.textContent = sourceSide === "left" ? "Links → Rechts" : "Rechts ← Links";
       }
 
       function convertFrom(sourceSide) {
         if (isSyncing) return;
         isSyncing = true;
         setActiveVisuals(sourceSide);
-
         const srcInput = sourceSide === "left" ? inputLeft : inputRight;
         const dstInput = sourceSide === "left" ? inputRight : inputLeft;
         const srcBase = Number(sourceSide === "left" ? baseLeft.value : baseRight.value);
         const dstBase = Number(sourceSide === "left" ? baseRight.value : baseLeft.value);
         const srcStatus = sourceSide === "left" ? statusLeft : statusRight;
         const dstStatus = sourceSide === "left" ? statusRight : statusLeft;
-
         const parsed = parseToBigInt(srcInput.value, srcBase);
         srcInput.classList.remove("invalid");
         dstInput.classList.remove("invalid");
         srcStatus.classList.remove("error-msg");
-        dstStatus.classList.remove("error-msg");
-
         if (!parsed.ok) {
           srcInput.classList.add("invalid");
           srcStatus.textContent = parsed.error;
@@ -1389,16 +1188,10 @@
           isSyncing = false;
           return;
         }
-
         if (parsed.empty) {
-          srcStatus.textContent = "Leer";
-          dstInput.value = "";
-          dstStatus.textContent = "—";
-          updateOverview(0n, false);
-          isSyncing = false;
-          return;
+          srcStatus.textContent = "Leer"; dstInput.value = ""; dstStatus.textContent = "—";
+          updateOverview(0n, false); isSyncing = false; return;
         }
-
         srcStatus.textContent = "Gültig · BigInt-präzise";
         dstInput.value = formatFromBigInt(parsed.value, dstBase);
         dstStatus.textContent = `Basis ${dstBase} berechnet`;
@@ -1410,87 +1203,40 @@
         const maxVal = Number(tableRange.value);
         const filter = tableFilter.value.trim().toLowerCase();
         const rows = [];
-
         for (let i = 0; i < maxVal; i++) {
-          const big = BigInt(i);
           const dec = i.toString(10);
           const bin = i.toString(2).padStart(maxVal <= 16 ? 4 : 6, "0");
           const oct = i.toString(8);
           const hex = i.toString(16).toUpperCase();
-          const b32 = formatFromBigInt(big, 32);
-
-          if (
-            filter &&
-            !dec.includes(filter) &&
-            !bin.toLowerCase().includes(filter) &&
-            !oct.toLowerCase().includes(filter) &&
-            !hex.toLowerCase().includes(filter) &&
-            !b32.toLowerCase().includes(filter)
-          ) {
-            continue;
-          }
-
-          rows.push(
-            `<tr data-dec="${dec}" title="Klicken zum Laden in den Umwandler">
-              <td>${dec}</td>
-              <td>${bin}</td>
-              <td>${oct}</td>
-              <td>${hex}</td>
-              <td>${b32}</td>
-            </tr>`
-          );
+          const b32 = formatFromBigInt(BigInt(i), 32);
+          if (filter && ![dec, bin, oct, hex, b32].some((v) => v.toLowerCase().includes(filter))) continue;
+          rows.push(`<tr data-dec="${dec}"><td>${dec}</td><td>${bin}</td><td>${oct}</td><td>${hex}</td><td>${b32}</td></tr>`);
         }
-
-        learningTbody.innerHTML = rows.join("") || `<tr><td colspan="5">Keine Treffer für „${filter}“.</td></tr>`;
+        learningTbody.innerHTML = rows.join("") || `<tr><td colspan="5">Keine Treffer.</td></tr>`;
       }
 
-      // Event Listeners
       inputLeft.addEventListener("input", () => convertFrom("left"));
       inputRight.addEventListener("input", () => convertFrom("right"));
       baseLeft.addEventListener("change", () => convertFrom(activeSide));
       baseRight.addEventListener("change", () => convertFrom(activeSide));
-
       swapBtn.addEventListener("click", () => {
-        const tmpBase = baseLeft.value;
-        baseLeft.value = baseRight.value;
-        baseRight.value = tmpBase;
-
-        const nextSide = activeSide === "left" ? "right" : "left";
-        const srcVal = nextSide === "left" ? inputLeft.value : inputRight.value;
-        if (!srcVal.trim()) {
-          const otherVal = nextSide === "left" ? inputRight.value : inputLeft.value;
-          if (nextSide === "left") inputLeft.value = otherVal;
-          else inputRight.value = otherVal;
-        }
-        convertFrom(nextSide);
+        const t = baseLeft.value; baseLeft.value = baseRight.value; baseRight.value = t;
+        convertFrom(activeSide === "left" ? "right" : "left");
       });
 
       document.querySelectorAll("[data-copy]").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const target = document.getElementById(btn.dataset.copy);
           if (!target.value) return;
-          try {
-            await navigator.clipboard.writeText(target.value);
-            showToast("Kopiert!");
-          } catch {
-            target.select();
-            document.execCommand("copy");
-            showToast("Kopiert!");
-          }
+          try { await navigator.clipboard.writeText(target.value); showToast("Kopiert!"); } catch {}
         });
       });
 
       document.querySelectorAll("[data-clear]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const side = btn.dataset.clear;
-          inputLeft.value = "";
-          inputRight.value = "";
-          statusLeft.textContent = "Leer";
-          statusRight.textContent = "Leer";
-          inputLeft.classList.remove("invalid");
-          inputRight.classList.remove("invalid");
-          updateOverview(0n, false);
-          setActiveVisuals(side);
+          inputLeft.value = ""; inputRight.value = "";
+          statusLeft.textContent = "Leer"; statusRight.textContent = "Leer";
+          updateOverview(0n, false); setActiveVisuals(btn.dataset.clear);
         });
       });
 
@@ -1499,519 +1245,431 @@
           document.querySelectorAll(".nav-tab").forEach((t) => t.classList.remove("active"));
           tab.classList.add("active");
           const view = tab.dataset.view;
-          const conv = document.getElementById("view-converter");
-          const calc = document.getElementById("view-calculator");
-          const tbl = document.getElementById("view-tables");
-          conv.classList.toggle("hidden", view !== "converter" && view !== "both");
-          calc.classList.toggle("hidden", view !== "calculator");
-          tbl.classList.toggle("hidden", view !== "tables" && view !== "both");
+          document.getElementById("view-converter").classList.toggle("hidden", view !== "converter" && view !== "both");
+          document.getElementById("view-calculator").classList.toggle("hidden", view !== "calculator");
+          document.getElementById("view-tables").classList.toggle("hidden", view !== "tables" && view !== "both");
         });
       });
 
       learningTbody.addEventListener("click", (e) => {
         const tr = e.target.closest("tr[data-dec]");
         if (!tr) return;
-        baseLeft.value = "10";
-        inputLeft.value = tr.dataset.dec;
-        convertFrom("left");
+        baseLeft.value = "10"; inputLeft.value = tr.dataset.dec; convertFrom("left");
         document.querySelector('.nav-tab[data-view="both"]')?.click();
         window.scrollTo({ top: 0, behavior: "smooth" });
-        showToast(`Dezimal ${tr.dataset.dec} geladen`);
       });
 
       tableFilter.addEventListener("input", renderLearningTable);
       tableRange.addEventListener("change", renderLearningTable);
 
+      // Mobile scientific drawer toggle
+      const sciToggle = document.getElementById("sci-drawer-toggle");
+      const sciGrid = document.getElementById("calc-grid-sci");
+      const sciIcon = document.getElementById("sci-drawer-icon");
+      sciToggle.addEventListener("click", () => {
+        const collapsed = sciGrid.classList.toggle("mobile-collapsed");
+        sciToggle.setAttribute("aria-expanded", String(!collapsed));
+        sciIcon.textContent = collapsed ? "+" : "−";
+      });
 
-      // --- fx-991DEX Calculator Logic ---
+
+      // Theme toggle (dark / light with system fallback + localStorage)
+      const themeToggle = document.getElementById("theme-toggle");
+      const THEME_KEY = "nibblecalc-theme";
+      function getPreferredTheme() {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === "light" || saved === "dark") return saved;
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        localStorage.setItem(THEME_KEY, theme);
+        themeToggle.textContent = theme === "dark" ? "☀️ Hell" : "🌙 Dunkel";
+      }
+      applyTheme(getPreferredTheme());
+      themeToggle.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme") || "dark";
+        applyTheme(current === "dark" ? "light" : "dark");
+      });
+
+
+      // Design preset dropdown (persisted in localStorage)
+      const designSelect = document.getElementById("design-select");
+      const DESIGN_KEY = "nibblecalc-design";
+      const validDesigns = ["terminal", "lab", "braun", "bento", "glass"];
+      function applyDesign(design) {
+        const safe = validDesigns.includes(design) ? design : "terminal";
+        document.documentElement.setAttribute("data-design", safe);
+        designSelect.value = safe;
+        localStorage.setItem(DESIGN_KEY, safe);
+      }
+      applyDesign(localStorage.getItem(DESIGN_KEY) || "terminal");
+      designSelect.addEventListener("change", () => applyDesign(designSelect.value));
+
+      // Calculator logic
       const calcExprEl = document.getElementById("calc-expr");
       const calcResultEl = document.getElementById("calc-result");
       const calcIndicatorsEl = document.getElementById("calc-indicators");
       const shiftBtn = document.getElementById("btn-shift");
-
-      let calcExpr = "";
-      let shiftMode = false;
-      let angleMode = "DEG"; // DEG | RAD | GRAD
-      let lastAns = 0;
-      let memVal = 0;
+      let calcExpr = "", shiftMode = false, angleMode = "DEG", lastAns = 0, memVal = 0;
 
       function factorial(n) {
         if (!Number.isInteger(n) || n < 0 || n > 170) return NaN;
-        let r = 1;
-        for (let i = 2; i <= n; i++) r *= i;
-        return r;
+        let r = 1; for (let i = 2; i <= n; i++) r *= i; return r;
       }
-
-      function toRad(x) {
-        if (angleMode === "RAD") return x;
-        if (angleMode === "GRAD") return (x * Math.PI) / 200;
-        return (x * Math.PI) / 180;
-      }
-
-      function fromRad(x) {
-        if (angleMode === "RAD") return x;
-        if (angleMode === "GRAD") return (x * 200) / Math.PI;
-        return (x * 180) / Math.PI;
-      }
+      function toRad(x) { return angleMode === "RAD" ? x : angleMode === "GRAD" ? (x * Math.PI) / 200 : (x * Math.PI) / 180; }
+      function fromRad(x) { return angleMode === "RAD" ? x : angleMode === "GRAD" ? (x * 200) / Math.PI : (x * 180) / Math.PI; }
 
       function updateCalcMeta() {
         const fmt = (v) => (Number.isFinite(v) ? Number(v.toPrecision(6)).toString() : "Err");
         calcIndicatorsEl.textContent = `${angleMode}${shiftMode ? " · SHIFT" : ""} · Ans=${fmt(lastAns)} · M=${fmt(memVal)}`;
         shiftBtn.classList.toggle("shift-active", shiftMode);
-        document.querySelectorAll("[data-angle]").forEach((b) => {
-          b.classList.toggle("active", b.dataset.angle === angleMode);
-        });
+        document.querySelectorAll("[data-angle]").forEach((b) => b.classList.toggle("active", b.dataset.angle === angleMode));
       }
 
       function evalCalcExpression(expr) {
         if (!expr.trim()) return 0;
-        let js = expr
-          .replace(/×/g, "*")
-          .replace(/÷/g, "/")
-          .replace(/−/g, "-")
-          .replace(/π/g, "Math.PI")
-          .replace(/e/g, "Math.E")
-          .replace(/Ans/g, `(${lastAns})`)
-          .replace(/\^/g, "**");
-
-        // Handle postfix factorial n!
+        let js = expr.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/π/g, "Math.PI").replace(/\be\b/g, "Math.E").replace(/Ans/g, `(${lastAns})`).replace(/\^/g, "**");
         js = js.replace(/(\d+(?:\.\d+)?|\([^()]+\))!/g, "fact($1)");
-
-        // Safe math helpers in scope
-        const fact = factorial;
-        const sin = (x) => Math.sin(toRad(x));
-        const cos = (x) => Math.cos(toRad(x));
-        const tan = (x) => Math.tan(toRad(x));
-        const asin = (x) => fromRad(Math.asin(x));
-        const acos = (x) => fromRad(Math.acos(x));
-        const atan = (x) => fromRad(Math.atan(x));
-        const sqrt = Math.sqrt;
-        const cbrt = Math.cbrt;
-        const log10 = Math.log10;
-        const ln = Math.log;
-        const log2 = Math.log2;
-        const abs = Math.abs;
-
-        if (!/^[0-9a-zA-Z_+\-*/().,\s*]+$/.test(js)) {
-          throw new Error("Syntax Error");
-        }
-
-        // eslint-disable-next-line no-new-func
-        const fn = new Function(
-          "fact", "sin", "cos", "tan", "asin", "acos", "atan",
-          "sqrt", "cbrt", "log10", "ln", "log2", "abs",
-          `"use strict"; return (${js});`
-        );
-        const val = fn(fact, sin, cos, tan, asin, acos, atan, sqrt, cbrt, log10, ln, log2, abs);
-        if (typeof val !== "number" || !Number.isFinite(val)) {
-          throw new Error("Math Error");
-        }
+        if (!/^[0-9a-zA-Z_+\-*/().,\s*]+$/.test(js)) throw new Error("Syntax Error");
+        const fn = new Function("fact", "sin", "cos", "tan", "asin", "acos", "atan", "sqrt", "cbrt", "log10", "ln", "log2", "abs", `"use strict"; return (${js});`);
+        const val = fn(factorial, (x) => Math.sin(toRad(x)), (x) => Math.cos(toRad(x)), (x) => Math.tan(toRad(x)), (x) => fromRad(Math.asin(x)), (x) => fromRad(Math.acos(x)), (x) => fromRad(Math.atan(x)), Math.sqrt, Math.cbrt, Math.log10, Math.log, Math.log2, Math.abs);
+        if (typeof val !== "number" || !Number.isFinite(val)) throw new Error("Math Error");
         return Number(val.toPrecision(12));
       }
 
-      function renderCalc() {
-        calcExprEl.textContent = calcExpr;
-        updateCalcMeta();
-      }
+      function renderCalc() { calcExprEl.textContent = calcExpr; updateCalcMeta(); }
 
       function handleCalcAction(code) {
         calcResultEl.classList.remove("error");
-
-        if (code === "AC") {
-          calcExpr = "";
-          calcResultEl.textContent = "0";
-          shiftMode = false;
-          renderCalc();
-          return;
-        }
-        if (code === "DEL") {
-          calcExpr = calcExpr.slice(0, -1);
-          renderCalc();
-          return;
-        }
-        if (code === "copyRes") {
-          navigator.clipboard?.writeText(calcResultEl.textContent).catch(() => {});
-          showToast("Ergebnis kopiert!");
-          return;
-        }
+        if (code === "AC") { calcExpr = ""; calcResultEl.textContent = "0"; shiftMode = false; renderCalc(); return; }
+        if (code === "DEL") { calcExpr = calcExpr.slice(0, -1); renderCalc(); return; }
+        if (code === "copyRes") { navigator.clipboard?.writeText(calcResultEl.textContent).catch(() => {}); showToast("Ergebnis kopiert!"); return; }
         if (code === "=") {
-          try {
-            const res = evalCalcExpression(calcExpr);
-            lastAns = res;
-            calcResultEl.textContent = String(res);
-          } catch (err) {
-            calcResultEl.textContent = err.message || "Math Error";
-            calcResultEl.classList.add("error");
-          }
-          shiftMode = false;
-          renderCalc();
-          return;
+          try { const res = evalCalcExpression(calcExpr); lastAns = res; calcResultEl.textContent = String(res); }
+          catch (err) { calcResultEl.textContent = err.message || "Math Error"; calcResultEl.classList.add("error"); }
+          shiftMode = false; renderCalc(); return;
         }
-
-        const s = shiftMode;
-        shiftMode = false;
-
-        const map = {
-          x2: s ? "sqrt(" : "^2",
-          x3: s ? "cbrt(" : "^3",
-          pow: s ? "^(1/" : "^",
-          inv: s ? "!" : "^(-1)",
-          abs: "abs(",
-          pct: "/100",
-          log: s ? "10^(" : "log10(",
-          ln: s ? "e^(" : "ln(",
-          log2: s ? "2^(" : "log2(",
-          sin: s ? "asin(" : "sin(",
-          cos: s ? "acos(" : "cos(",
-          tan: s ? "atan(" : "tan(",
-          pi: s ? "e" : "π",
-          exp10: "*10^",
-          ans: "Ans",
-          neg: "-"
-        };
-
+        const s = shiftMode; shiftMode = false;
+        const map = { x2: s ? "sqrt(" : "^2", x3: s ? "cbrt(" : "^3", pow: s ? "^(1/" : "^", inv: s ? "!" : "^(-1)", abs: "abs(", pct: "/100", log: s ? "10^(" : "log10(", ln: s ? "e^(" : "ln(", log2: s ? "2^(" : "log2(", sin: s ? "asin(" : "sin(", cos: s ? "acos(" : "cos(", tan: s ? "atan(" : "tan(", pi: s ? "e" : "π", exp10: "*10^", ans: "Ans", neg: "-" };
         calcExpr += map[code] ?? code;
         renderCalc();
       }
 
-      shiftBtn.addEventListener("click", () => {
-        shiftMode = !shiftMode;
+      shiftBtn.addEventListener("click", () => { shiftMode = !shiftMode; updateCalcMeta(); });
+      document.querySelectorAll("[data-angle]").forEach((btn) => btn.addEventListener("click", () => { angleMode = btn.dataset.angle; updateCalcMeta(); }));
+      document.querySelectorAll("[data-mem]").forEach((btn) => btn.addEventListener("click", () => {
+        const a = btn.dataset.mem, cur = Number(calcResultEl.textContent);
+        if (a === "STO" && Number.isFinite(cur)) { memVal = cur; showToast("In M gespeichert"); }
+        else if (a === "RCL") { calcExpr += String(memVal); renderCalc(); }
+        else if (a === "M+" && Number.isFinite(cur)) { memVal += cur; showToast("Zu M addiert"); }
+        else if (a === "MC") { memVal = 0; showToast("M gelöscht"); }
         updateCalcMeta();
-      });
+      }));
+      document.querySelectorAll("[data-calc]").forEach((btn) => btn.addEventListener("click", () => handleCalcAction(btn.dataset.calc)));
 
-      document.querySelectorAll("[data-angle]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          angleMode = btn.dataset.angle;
-          updateCalcMeta();
-        });
-      });
-
-      document.querySelectorAll("[data-mem]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const action = btn.dataset.mem;
-          const cur = Number(calcResultEl.textContent);
-          if (action === "STO" && Number.isFinite(cur)) {
-            memVal = cur;
-            showToast("In Speicher (M) abgelegt");
-          } else if (action === "RCL") {
-            calcExpr += String(memVal);
-            renderCalc();
-          } else if (action === "M+" && Number.isFinite(cur)) {
-            memVal += cur;
-            showToast("Zu M addiert");
-          } else if (action === "MC") {
-            memVal = 0;
-            showToast("Speicher gelöscht");
-          }
-          updateCalcMeta();
-        });
-      });
-
-      document.querySelectorAll("[data-calc]").forEach((btn) => {
-        btn.addEventListener("click", () => handleCalcAction(btn.dataset.calc));
-      });
-
-      renderCalc();
-
-
-      // Physical keyboard support for Calculator (including Shift key)
-      window.addEventListener("keydown", (e) => {
-        const calcVisible = !document.getElementById("view-calculator").classList.contains("hidden");
-        if (!calcVisible) return;
-
-        const tag = document.activeElement?.tagName?.toLowerCase();
-        if (tag === "input" || tag === "textarea" || tag === "select") return;
-
-        if (e.key === "Shift") {
-          if (!shiftMode) {
-            shiftMode = true;
-            updateCalcMeta();
-          }
-          return;
-        }
-
-        const isShift = e.shiftKey || shiftMode;
-
-        if (/^[0-9]$/.test(e.key)) {
-          e.preventDefault();
-          handleCalcAction(e.key);
-          return;
-        }
-        if (e.key === "." || e.key === ",") {
-          e.preventDefault();
-          handleCalcAction(".");
-          return;
-        }
-        if (e.key === "+") {
-          e.preventDefault();
-          handleCalcAction("+");
-          return;
-        }
-        if (e.key === "-") {
-          e.preventDefault();
-          handleCalcAction("-");
-          return;
-        }
-        if (e.key === "*") {
-          e.preventDefault();
-          handleCalcAction("*");
-          return;
-        }
-        if (e.key === "/") {
-          e.preventDefault();
-          handleCalcAction("/");
-          return;
-        }
-        if (e.key === "(" || e.key === ")") {
-          e.preventDefault();
-          handleCalcAction(e.key);
-          return;
-        }
-        if (e.key === "^") {
-          e.preventDefault();
-          handleCalcAction(isShift ? "pow" : "pow");
-          return;
-        }
-        if (e.key === "!") {
-          e.preventDefault();
-          calcExpr += "!";
-          shiftMode = false;
-          renderCalc();
-          return;
-        }
-        if (e.key === "%") {
-          e.preventDefault();
-          handleCalcAction("pct");
-          return;
-        }
-        if (e.key === "Enter" || e.key === "=") {
-          e.preventDefault();
-          handleCalcAction("=");
-          return;
-        }
-        if (e.key === "Backspace") {
-          e.preventDefault();
-          handleCalcAction("DEL");
-          return;
-        }
-        if (e.key === "Escape") {
-          e.preventDefault();
-          handleCalcAction("AC");
-          return;
-        }
-
-        const lower = e.key.toLowerCase();
-        if (lower === "s") {
-          e.preventDefault();
-          handleCalcAction("sin");
-        } else if (lower === "c") {
-          e.preventDefault();
-          handleCalcAction("cos");
-        } else if (lower === "t") {
-          e.preventDefault();
-          handleCalcAction("tan");
-        } else if (lower === "l") {
-          e.preventDefault();
-          handleCalcAction("log");
-        } else if (lower === "n") {
-          e.preventDefault();
-          handleCalcAction("ln");
-        } else if (lower === "p") {
-          e.preventDefault();
-          handleCalcAction("pi");
-        } else if (lower === "e") {
-          e.preventDefault();
-          calcExpr += "e";
-          shiftMode = false;
-          renderCalc();
-        }
-      });
-
-      window.addEventListener("keyup", (e) => {
-        if (e.key === "Shift" && shiftMode) {
-          shiftMode = false;
-          updateCalcMeta();
-        }
-      });
-
-
-      // --- Dropdown switching for IT calculators ---
+      // Subcalculators
       const calcToolSelect = document.getElementById("calc-tool-select");
       const subcalcIds = ["sci", "subnet", "bitwise", "units", "modular", "comb", "matrix"];
+      calcToolSelect.addEventListener("change", () => subcalcIds.forEach((id) => document.getElementById("subcalc-" + id)?.classList.toggle("hidden", id !== calcToolSelect.value)));
 
-      function switchSubcalc() {
-        const selected = calcToolSelect.value;
-        for (const id of subcalcIds) {
-          document.getElementById("subcalc-" + id)?.classList.toggle("hidden", id !== selected);
-        }
-      }
-      calcToolSelect.addEventListener("change", switchSubcalc);
-
-      // Subnetting
       function calcSubnet() {
         const parts = document.getElementById("ip-input").value.trim().split(".").map(Number);
         const prefix = Number(document.getElementById("cidr-input").value);
         const out = document.getElementById("subnet-output");
-        if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255) || prefix < 0 || prefix > 32) {
-          out.textContent = "Ungültige IPv4-Adresse oder Präfixlänge.";
-          return;
-        }
+        if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255) || prefix < 0 || prefix > 32) { out.textContent = "Ungültige Eingabe."; return; }
         const ip = ((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) >>> 0;
         const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
-        const net = (ip & mask) >>> 0;
-        const bcast = (net | (~mask >>> 0)) >>> 0;
-        const hosts = prefix >= 31 ? (prefix === 32 ? 1 : 2) : Math.max(0, 2 ** (32 - prefix) - 2);
-        const fmtIp = (v) => [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255].join(".");
-        out.textContent = [
-          `Netzmaske:   ${fmtIp(mask)} (/${prefix})`,
-          `Netzwerk:    ${fmtIp(net)}`,
-          `Broadcast:   ${fmtIp(bcast)}`,
-          `Nutzbare IP: ${prefix < 31 ? `${fmtIp((net + 1) >>> 0)} – ${fmtIp((bcast - 1) >>> 0)}` : "Sonderfall (/31, /32)"}`,
-          `Hosts:       ${hosts}`
-        ].join("\n");
+        const net = (ip & mask) >>> 0, bcast = (net | (~mask >>> 0)) >>> 0;
+        const fmt = (v) => [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255].join(".");
+        out.textContent = `Maske: ${fmt(mask)} (/${prefix})\nNetz:  ${fmt(net)}\nBcast: ${fmt(bcast)}\nHosts: ${prefix >= 31 ? (prefix === 32 ? 1 : 2) : Math.max(0, 2 ** (32 - prefix) - 2)}`;
       }
       document.getElementById("btn-subnet").addEventListener("click", calcSubnet);
 
-      // Bitwise & Two's Complement
       function calcBitwise() {
-        const a = parseInt(document.getElementById("bit-a").value, 10) || 0;
-        const b = parseInt(document.getElementById("bit-b").value, 10) || 0;
-        const w = Number(document.getElementById("bit-width").value);
-        const mask = (1 << w) - 1;
-        const signBit = 1 << (w - 1);
-        const toTwos = (v) => {
-          const u = v & mask;
-          const s = (u & signBit) ? u - (1 << w) : u;
-          return { u, s, bin: u.toString(2).padStart(w, "0") };
-        };
-        const ra = toTwos(a);
-        const rb = toTwos(b);
-        const andV = toTwos(ra.u & rb.u);
-        const orV = toTwos(ra.u | rb.u);
-        const xorV = toTwos(ra.u ^ rb.u);
-        const notA = toTwos(~ra.u);
-        const shlA = toTwos(ra.u << (b % w));
-        const shrA = toTwos(ra.u >>> (b % w));
-        document.getElementById("bitwise-output").textContent = [
-          `A (${w}b):  ${ra.bin}  (signed: ${ra.s}, unsigned: ${ra.u})`,
-          `B (${w}b):  ${rb.bin}  (signed: ${rb.s}, unsigned: ${rb.u})`,
-          `A AND B:  ${andV.bin}  (${andV.s})`,
-          `A OR B:   ${orV.bin}   (${orV.s})`,
-          `A XOR B:  ${xorV.bin}  (${xorV.s})`,
-          `NOT A:    ${notA.bin}  (${notA.s})`,
-          `A << ${b}:  ${shlA.bin}  (${shlA.s})`,
-          `A >>> ${b}: ${shrA.bin}  (${shrA.s})`
-        ].join("\n");
+        const a = parseInt(document.getElementById("bit-a").value, 10) || 0, b = parseInt(document.getElementById("bit-b").value, 10) || 0, w = Number(document.getElementById("bit-width").value);
+        const mask = (1 << w) - 1, signBit = 1 << (w - 1);
+        const t = (v) => { const u = v & mask; return { s: (u & signBit) ? u - (1 << w) : u, bin: u.toString(2).padStart(w, "0") }; };
+        const ra = t(a), rb = t(b);
+        document.getElementById("bitwise-output").textContent = `A: ${ra.bin} (${ra.s})\nB: ${rb.bin} (${rb.s})\nAND: ${t(a & b).bin}\nOR:  ${t(a | b).bin}\nXOR: ${t(a ^ b).bin}`;
       }
       document.getElementById("btn-bitwise").addEventListener("click", calcBitwise);
 
-      // Units & Data Rates
       function calcUnits() {
-        const val = Number(document.getElementById("unit-val").value) || 0;
-        const unit = document.getElementById("unit-type").value;
-        const rate = Math.max(1e-9, Number(document.getElementById("rate-mbps").value) || 100);
-        let bytes = 0;
-        if (unit === "GiB") bytes = val * 1024 ** 3;
-        else if (unit === "GB") bytes = val * 1e9;
-        else if (unit === "MiB") bytes = val * 1024 ** 2;
-        else if (unit === "MB") bytes = val * 1e6;
-        else if (unit === "Mbps") bytes = (val * 1e6) / 8;
-        const bits = bytes * 8;
-        const sec = bits / (rate * 1e6);
-        document.getElementById("units-output").textContent = [
-          `Bytes:       ${bytes.toLocaleString("de-DE")} B`,
-          `KiB / MiB:   ${(bytes / 1024).toFixed(4)} KiB  |  ${(bytes / 1024 ** 2).toFixed(4)} MiB`,
-          `GiB / TiB:   ${(bytes / 1024 ** 3).toFixed(4)} GiB  |  ${(bytes / 1024 ** 4).toFixed(6)} TiB`,
-          `Transferzeit bei ${rate} Mbit/s: ${sec.toFixed(2)} s (${(sec / 60).toFixed(2)} min)`
-        ].join("\n");
+        const val = Number(document.getElementById("unit-val").value) || 0, unit = document.getElementById("unit-type").value, rate = Math.max(1e-9, Number(document.getElementById("rate-mbps").value) || 100);
+        const bytes = unit === "GiB" ? val * 1024 ** 3 : unit === "GB" ? val * 1e9 : unit === "MiB" ? val * 1024 ** 2 : unit === "MB" ? val * 1e6 : (val * 1e6) / 8;
+        const sec = (bytes * 8) / (rate * 1e6);
+        document.getElementById("units-output").textContent = `MiB: ${(bytes / 1024 ** 2).toFixed(2)} | GiB: ${(bytes / 1024 ** 3).toFixed(4)}\nTransferzeit @ ${rate} Mbit/s: ${sec.toFixed(2)} s`;
       }
       document.getElementById("btn-units").addEventListener("click", calcUnits);
 
-      // Modular Arithmetic
-      function gcd(x, y) {
-        x = Math.abs(x); y = Math.abs(y);
-        while (y !== 0) { const t = y; y = x % y; x = t; }
-        return x;
-      }
-      function modPow(base, exp, mod) {
-        if (mod <= 0 || exp < 0) return NaN;
-        let res = 1n, b = BigInt(base) % BigInt(mod), e = BigInt(exp), m = BigInt(mod);
-        if (b < 0n) b += m;
-        while (e > 0n) {
-          if (e & 1n) res = (res * b) % m;
-          b = (b * b) % m;
-          e >>= 1n;
-        }
-        return res.toString();
-      }
+      function gcd(x, y) { x = Math.abs(x); y = Math.abs(y); while (y) { const t = y; y = x % y; x = t; } return x; }
       function calcModular() {
-        const a = parseInt(document.getElementById("mod-a").value, 10) || 0;
-        const b = parseInt(document.getElementById("mod-b").value, 10) || 0;
-        const m = Math.max(1, parseInt(document.getElementById("mod-m").value, 10) || 1);
+        const a = parseInt(document.getElementById("mod-a").value, 10) || 0, b = parseInt(document.getElementById("mod-b").value, 10) || 0, m = Math.max(1, parseInt(document.getElementById("mod-m").value, 10) || 1);
         const g = gcd(a, b);
-        const lcm = g === 0 ? 0 : Math.abs((a / g) * b);
-        const aModM = ((a % m) + m) % m;
-        const powRes = b >= 0 ? modPow(a, b, m) : "Exponent < 0";
-        document.getElementById("modular-output").textContent = [
-          `ggT(${a}, ${b}) = ${g}`,
-          `kgV(${a}, ${b}) = ${lcm}`,
-          `${a} mod ${m} = ${aModM}`,
-          `${a}^${b} mod ${m} = ${powRes}`
-        ].join("\n");
+        document.getElementById("modular-output").textContent = `ggT=${g}, kgV=${g ? Math.abs((a / g) * b) : 0}\n${a} mod ${m} = ${((a % m) + m) % m}`;
       }
       document.getElementById("btn-modular").addEventListener("click", calcModular);
 
-      // Combinatorics
-      function factExact(n) {
-        let r = 1n;
-        for (let i = 2n; i <= BigInt(n); i++) r *= i;
-        return r;
-      }
+      function factExact(n) { let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i; return r; }
       function calcComb() {
-        const n = parseInt(document.getElementById("comb-n").value, 10);
-        const k = parseInt(document.getElementById("comb-k").value, 10);
-        const out = document.getElementById("comb-output");
-        if (!Number.isInteger(n) || !Number.isInteger(k) || n < 0 || n > 170 || k < 0 || k > n) {
-          out.textContent = "Bitte 0 <= k <= n <= 170 angeben.";
-          return;
-        }
-        const nFact = factExact(n);
-        const nPr = nFact / factExact(n - k);
-        const nCr = nPr / factExact(k);
-        out.textContent = [
-          `n!       = ${nFact.toString()}`,
-          `nPr(${n},${k}) = ${nPr.toString()}`,
-          `nCr(${n},${k}) = ${nCr.toString()}`
-        ].join("\n");
+        const n = parseInt(document.getElementById("comb-n").value, 10), k = parseInt(document.getElementById("comb-k").value, 10);
+        if (n < 0 || n > 170 || k < 0 || k > n) { document.getElementById("comb-output").textContent = "0 <= k <= n <= 170"; return; }
+        const nPr = factExact(n) / factExact(n - k);
+        document.getElementById("comb-output").textContent = `nPr=${nPr}\nnCr=${nPr / factExact(k)}`;
       }
       document.getElementById("btn-comb").addEventListener("click", calcComb);
 
-      // Linear Algebra (2x2)
       function calcMatrix() {
-        const a = Number(document.getElementById("m11").value) || 0;
-        const b = Number(document.getElementById("m12").value) || 0;
-        const c = Number(document.getElementById("m21").value) || 0;
-        const d = Number(document.getElementById("m22").value) || 0;
+        const a = +document.getElementById("m11").value || 0, b = +document.getElementById("m12").value || 0, c = +document.getElementById("m21").value || 0, d = +document.getElementById("m22").value || 0;
         const det = a * d - b * c;
-        const trace = a + d;
-        let invText = "Nicht invertierbar (det = 0)";
-        if (Math.abs(det) > 1e-12) {
-          const r = (x) => Number((x / det).toFixed(4));
-          invText = `[ ${r(d)}  ${r(-b)} ; ${r(-c)}  ${r(a)} ]`;
-        }
-        document.getElementById("matrix-output").textContent = [
-          `det(A)  = ${det}`,
-          `Spur(A) = ${trace}`,
-          `A⁻¹     = ${invText}`
-        ].join("\n");
+        document.getElementById("matrix-output").textContent = `det=${det}, Spur=${a + d}`;
       }
       document.getElementById("btn-matrix").addEventListener("click", calcMatrix);
 
       calcSubnet(); calcBitwise(); calcUnits(); calcModular(); calcComb(); calcMatrix();
+      renderCalc(); renderLearningTable(); convertFrom("left");
 
-      // Initial render
-      renderLearningTable();
+      // --- Presets, ASCII/UTF-8, IEEE-754, Steps ---
+      let showSteps = true;
+      document.getElementById("btn-toggle-steps")?.addEventListener("click", () => {
+        showSteps = !showSteps;
+        convertFrom(activeSide);
+      });
+      document.querySelectorAll("[data-preset]").forEach((b) => {
+        b.addEventListener("click", () => {
+          baseLeft.value = b.dataset.presetBase;
+          inputLeft.value = b.dataset.preset;
+          convertFrom("left");
+        });
+      });
+
+      function bigIntToBytes(val) {
+        if (val < 0n) return [];
+        if (val === 0n) return [0];
+        const bytes = [];
+        let v = val;
+        while (v > 0n) { bytes.unshift(Number(v & 0xffn)); v >>= 8n; }
+        return bytes;
+      }
+
+      function floatToBits(num, fmt) {
+        if (!Number.isFinite(num) && fmt === "f16") return "f16: n/a";
+        if (fmt === "f64") {
+          const buf = new ArrayBuffer(8);
+          new DataView(buf).setFloat64(0, num);
+          const bits = Array.from(new Uint8Array(buf)).map(b => b.toString(2).padStart(8, "0")).join("");
+          return `Sign: ${bits[0]} | Exp(11): ${bits.slice(1,12)} | Mant(52): ${bits.slice(12,28)}…`;
+        }
+        if (fmt === "f16") {
+          // IEEE-754 half approximation via float32
+          const buf = new ArrayBuffer(4);
+          const dv = new DataView(buf);
+          dv.setFloat32(0, num);
+          const u = dv.getUint32(0);
+          const sign = (u >>> 31) & 1;
+          let exp = ((u >>> 23) & 0xff) - 127 + 15;
+          let frac = (u >>> 13) & 0x3ff;
+          if (exp <= 0) { exp = 0; frac = 0; }
+          if (exp >= 31) { exp = 31; frac = 0; }
+          const h = ((sign << 15) | (exp << 10) | frac) >>> 0;
+          const bits = h.toString(2).padStart(16, "0");
+          return `Hex: 0x${h.toString(16).toUpperCase().padStart(4,"0")}
+Sign: ${bits[0]} | Exp(5): ${bits.slice(1,6)} | Mant(10): ${bits.slice(6)}`;
+        }
+        const buf = new ArrayBuffer(4);
+        const dv = new DataView(buf);
+        dv.setFloat32(0, num);
+        const u = dv.getUint32(0);
+        const bits = u.toString(2).padStart(32, "0");
+        return `Hex: 0x${u.toString(16).toUpperCase().padStart(8,"0")}
+Sign: ${bits[0]} | Exp(8): ${bits.slice(1,9)} | Mant(23): ${bits.slice(9,21)}…`;
+      }
+
+      const origUpdateOverview = updateOverview;
+      updateOverview = function (value, hasValue) {
+        origUpdateOverview(value, hasValue);
+        const asciiEl = document.getElementById("ascii-output");
+        const ieeeEl = document.getElementById("ieee-output");
+        const stepsEl = document.getElementById("steps-output");
+        if (!hasValue) {
+          if (asciiEl) asciiEl.textContent = "—";
+          if (ieeeEl) ieeeEl.textContent = "—";
+          if (stepsEl) stepsEl.textContent = "—";
+          return;
+        }
+        const bytes = bigIntToBytes(value);
+        if (asciiEl) {
+          const chars = bytes.map(b => (b >= 32 && b <= 126) ? String.fromCharCode(b) : `·`).join(" ");
+          asciiEl.textContent = `Bytes: [${bytes.join(", ")}]
+ASCII: ${chars || "(negativ)"}`;
+        }
+        if (ieeeEl) {
+          const fmt = document.getElementById("ieee-format")?.value || "f32";
+          ieeeEl.textContent = floatToBits(Number(value), fmt);
+        }
+        if (stepsEl) {
+          if (!showSteps) { stepsEl.textContent = "Ausgeblendet."; }
+          else {
+            const dstBase = Number(activeSide === "left" ? baseRight.value : baseLeft.value);
+            const absVal = value < 0n ? -value : value;
+            if (absVal === 0n) stepsEl.textContent = "0 = 0";
+            else {
+              let v = absVal, lines = [], b = BigInt(dstBase);
+              let guard = 0;
+              while (v > 0n && guard < 12) {
+                const rem = v % b;
+                lines.push(`${v} ÷ ${dstBase} = ${v / b}  Rest ${ALPHABET[Number(rem)]} (${rem})`);
+                v = v / b; guard++;
+              }
+              if (v > 0n) lines.push("… (gekürzt)");
+              stepsEl.textContent = lines.join("\n");
+            }
+          }
+        }
+        saveUrlState();
+      };
+      document.getElementById("ieee-format")?.addEventListener("change", () => convertFrom(activeSide));
+
+      // --- Quiz ---
+      let quizCorrect = 0, quizTotal = 0, quizExpected = "";
+      function newQuiz() {
+        const n = Math.floor(Math.random() * 64);
+        const modes = [
+          { q: `Dezimal ${n} → Binär (ohne Leerzeichen)`, a: n.toString(2) },
+          { q: `Dezimal ${n} → Hexadezimal`, a: n.toString(16).toUpperCase() },
+          { q: `Hex 0x${n.toString(16).toUpperCase()} → Dezimal`, a: String(n) }
+        ];
+        const pick = modes[Math.floor(Math.random() * modes.length)];
+        quizExpected = pick.a.toUpperCase();
+        document.getElementById("quiz-question").textContent = pick.q;
+        document.getElementById("quiz-answer").value = "";
+        document.getElementById("quiz-feedback").textContent = "Antwort eingeben und Prüfen klicken.";
+      }
+      document.getElementById("quiz-new")?.addEventListener("click", newQuiz);
+      document.getElementById("quiz-check")?.addEventListener("click", () => {
+        const ans = document.getElementById("quiz-answer").value.trim().toUpperCase();
+        if (!ans) return;
+        quizTotal++;
+        const ok = ans === quizExpected;
+        if (ok) quizCorrect++;
+        document.getElementById("quiz-score").textContent = `Punkte: ${quizCorrect}/${quizTotal}`;
+        document.getElementById("quiz-feedback").textContent = ok ? "Richtig!" : `Falsch – erwartet: ${quizExpected}`;
+      });
+      newQuiz();
+
+      // --- History + CSV Export ---
+      const historyData = [];
+      const historyListEl = document.getElementById("calc-history");
+      function renderHistory() {
+        if (!historyListEl) return;
+        if (!historyData.length) { historyListEl.textContent = "Noch keine Rechnungen."; return; }
+        historyListEl.innerHTML = historyData.slice().reverse().map(h =>
+          `<div class="history-item" data-expr="${h.expr.replace(/"/g,"&quot;")}"><span>${h.expr}</span><strong>= ${h.res}</strong></div>`
+        ).join("");
+      }
+      historyListEl?.addEventListener("click", (e) => {
+        const item = e.target.closest(".history-item");
+        if (!item) return;
+        calcExpr = item.dataset.expr;
+        renderCalc();
+      });
+      document.getElementById("btn-clear-hist")?.addEventListener("click", () => { historyData.length = 0; renderHistory(); });
+      document.getElementById("btn-export-hist")?.addEventListener("click", () => {
+        const csv = "expr,result\n" + historyData.map(h => `"${h.expr.replace(/"/g,'""')}","${h.res}"`).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "nibblecalc-history.csv";
+        a.click();
+      });
+
+      const origHandleCalc = handleCalcAction;
+      handleCalcAction = function (code) {
+        const prevExpr = calcExpr;
+        origHandleCalc(code);
+        if (code === "=" && !calcResultEl.classList.contains("error") && prevExpr.trim()) {
+          historyData.push({ expr: prevExpr, res: calcResultEl.textContent });
+          renderHistory();
+        }
+      };
+
+      // --- Extended Bitwise + ModInv + Prime ---
+      const origBitwise = calcBitwise;
+      calcBitwise = function () {
+        origBitwise();
+        const a = parseInt(document.getElementById("bit-a").value, 10) || 0;
+        const b = (parseInt(document.getElementById("bit-b").value, 10) || 0) & 31;
+        const w = Number(document.getElementById("bit-width").value);
+        const mask = (1 << w) - 1;
+        const u = a & mask;
+        const rol = ((u << (b % w)) | (u >>> (w - (b % w)))) & mask;
+        const ror = ((u >>> (b % w)) | (u << (w - (b % w)))) & mask;
+        const pop = u.toString(2).replace(/0/g, "").length;
+        const out = document.getElementById("bitwise-output");
+        out.textContent += `\nROL(${b}): ${rol.toString(2).padStart(w,"0")} | ROR(${b}): ${ror.toString(2).padStart(w,"0")} | Popcount(A): ${pop}`;
+      };
+      document.getElementById("btn-bitwise")?.addEventListener("click", calcBitwise);
+
+      function modInverse(a, m) {
+        let [old_r, r] = [((a % m) + m) % m, m];
+        let [old_s, s] = [1n, 0n];
+        let A = BigInt(old_r), M = BigInt(m);
+        let t0 = 1n, t1 = 0n, r0 = A, r1 = M;
+        while (r1 !== 0n) {
+          const q = r0 / r1;
+          [r0, r1] = [r1, r0 - q * r1];
+          [t0, t1] = [t1, t0 - q * t1];
+        }
+        return r0 === 1n ? ((t0 % M) + M) % M : null;
+      }
+      function isPrimeSmall(n) {
+        if (n < 2) return false;
+        for (let i = 2; i * i <= n; i++) if (n % i === 0) return false;
+        return true;
+      }
+      const origModular = calcModular;
+      calcModular = function () {
+        origModular();
+        const a = parseInt(document.getElementById("mod-a").value, 10) || 0;
+        const m = Math.max(1, parseInt(document.getElementById("mod-m").value, 10) || 1);
+        const inv = modInverse(a, m);
+        const out = document.getElementById("modular-output");
+        out.textContent += `\nMod-Inverses(a, m): ${inv !== null ? inv : "nicht existent"} | Prime(a): ${isPrimeSmall(a)} | Prime(m): ${isPrimeSmall(m)}`;
+      };
+      document.getElementById("btn-modular")?.addEventListener("click", calcModular);
+
+      // --- Keyboard shortcuts & URL Hash State ---
+      function saveUrlState() {
+        const params = new URLSearchParams({
+          bL: baseLeft.value, bR: baseRight.value,
+          v: inputLeft.value.slice(0, 64),
+          d: document.documentElement.getAttribute("data-design") || "terminal",
+          t: document.documentElement.getAttribute("data-theme") || "dark"
+        });
+        history.replaceState(null, "", "#" + params.toString());
+      }
+      (function loadUrlState() {
+        if (!location.hash || location.hash.length < 2) return;
+        const p = new URLSearchParams(location.hash.slice(1));
+        if (p.get("d")) applyDesign(p.get("d"));
+        if (p.get("t")) applyTheme(p.get("t"));
+        if (p.get("bL")) baseLeft.value = p.get("bL");
+        if (p.get("bR")) baseRight.value = p.get("bR");
+        if (p.get("v") !== null && p.get("v") !== "") inputLeft.value = p.get("v");
+      })();
+
+      document.addEventListener("keydown", (e) => {
+        const calcVisible = !document.getElementById("view-calculator").classList.contains("hidden");
+        const activeTag = document.activeElement?.tagName;
+        if (!calcVisible || activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT") return;
+        if (e.key === "Enter") { e.preventDefault(); handleCalcAction("="); }
+        else if (e.key === "Escape") { e.preventDefault(); handleCalcAction("AC"); }
+        else if (e.key === "Backspace") { e.preventDefault(); handleCalcAction("DEL"); }
+      });
+
       convertFrom("left");
+
     })();
   </script>
 </body>
